@@ -1,0 +1,77 @@
+# Roadmap dan status kerja
+
+Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
+
+## Target migrasi cloud (permintaan terbaru pengguna)
+
+- [x] Catat D010 dan perbarui lingkup: Colab, ONNX, Supabase, Render, Vercel dan Blynk.
+- [x] Ekspor dan bandingkan ONNX pada 94 gambar; tidak ada perbedaan di luar toleransi.
+- [x] Runtime cloud tanpa PyTorch/Ultralytics terpasang dan inferensi berjalan.
+- [x] Notebook Colab dan paket input terkurasi tersedia; pengguna mulai menjalankan.
+- [x] Supabase PostgreSQL nyata: private schema/RLS, transaksi/idempotensi/state/lease diuji.
+- [x] Satu catatan lama dipindah dengan ID dan acknowledgement sama.
+- [x] Bucket Storage privat diuji upload/read/anon-denial serta cleanup.
+- [x] Dashboard/proxy Vercel dan konfigurasi Render disiapkan; 25 test Python dan 2 test Node lulus.
+- [x] Login/dashboard cloud 1440/390 px diperiksa pada preview lokal memakai backend ONNX dan database Supabase nyata.
+- [ ] Terima hasil training/evaluasi Colab dan verifikasi sebelum mengganti model deployment.
+- [ ] Publikasikan paket bersih ke repo GitHub yang diberikan pengguna.
+- [ ] Deploy Render/Vercel memakai akun pengguna; uji URL dan restart sebenarnya.
+- [ ] Uji kamera Android, ukuran dan rangkaian buah sesuai tugas.
+
+Rincian: [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md), [CLOUD_STATUS.md](CLOUD_STATUS.md). Milestone laptop di bawah adalah baseline/cadangan, bukan target deployment utama yang terbaru.
+
+## M0: Fondasi — selesai
+
+- [x] Baca dokumen soal dan 14 slide, catat persetujuan YOLO yang dilaporkan pengguna.
+- [x] Kunci full software, tiga ID kelas, YOLO11n, laptop, Android, SQLite dan Blynk.
+- [x] Buat PRD, aturan agen, arsitektur, keputusan, sumber dan rencana uji.
+
+## M1: Aplikasi — kode dan browser terverifikasi, HP menunggu
+
+- [x] FastAPI/web, pairing, kamera, unggah, koleksi foto dan lifecycle.
+- [x] Browser desktop/mobile, akses keyboard dan responsif diperiksa dengan model siap.
+- [x] HTTPS dan CA lokal dibuat serta diverifikasi dari laptop.
+- [ ] Pasang CA publik pada HP target dan buktikan kamera Android fisik.
+
+## M2: Dataset dan baseline — selesai untuk test sumber
+
+- [x] Unduh ekspor resmi 1.458 gambar, lisensi/checksum dicatat.
+- [x] Audit anotasi, remap dan kurasi warna jelas; baseline 886 gambar.
+- [x] Kelompokkan kemiripan/flip, tidak ada kelompok/exact hash melintasi split final.
+- [x] Training CUDA 30 epoch dan simpan checkpoint/metadata/hash.
+- [x] Evaluasi 94 gambar sumber: 93 benar, 1 tolak; laporan aktual tersedia.
+- [x] Muat model di runtime CPU dan uji API tanpa mengubah ledger.
+- [ ] Evaluasi pada jeruk kelompok/Android dan identifikasi perbedaan domain.
+
+Kurasi meninjau contact sheet dan grup ambigu, bukan audit ahli setiap buah. Identitas buah fisik sumber tidak diketahui; test sumber dapat optimistis.
+
+## M3: Pengukuran dan pencatatan — kode teruji, ketelitian menunggu
+
+- [x] RGB dari kulit; kontur diameter terpisah; null bila pengukuran tidak valid.
+- [x] Gate stabil, penolakan confidence, transaksi unik/idempoten dan menunggu pengangkatan persisten.
+- [x] Simulasi wadah dan CSV.
+- [ ] Kalibrasi pada setup tetap, 9 uji warna dan 9 uji ukuran terhadap penggaris.
+
+## M4: Blynk — satu hasil cocok, integrasi 15 buah menunggu
+
+- [x] Pengguna membuat template JerukDeteksi, V0–V14, device Laptop Kelompok dan menyimpan token lokal.
+- [x] API baca memverifikasi token/server dan semua pin; saluran teks kosong sebelum nilai pertama diterima.
+- [x] Retry, snapshot konsisten, counter absolut dan lock worker diuji terisolasi.
+- [x] Panduan pemula memuat langkah rinci menambahkan Label dan melihat dashboard device.
+- [x] Pengguna menyatakan widget sudah dibuat; susunan akhir belum terlihat langsung oleh agen.
+- [x] Cocokkan satu catatan mentah dengan Blynk: 14 nilai sesuai, termasuk ID/counter/RGB/waktu/validitas; diameter memang tidak tersedia.
+- [x] Perbaiki status menunggu yang keliru setelah restart; 23 test software lulus.
+- [ ] Buktikan konsistensi 15 buah pada aplikasi/CSV/Blynk.
+- [ ] Uji internet putus/reconnect dan putus HP–laptop secara terpisah.
+
+## M5: Pengumpulan — draf tersedia, bukti fisik menunggu
+
+- [x] Draf laporan BAB 1–6, rancangan presentasi/demo dan evaluator hasil fisik tersedia.
+- [ ] Evaluasi 30 buah baru, 10 per kelas; penolakan tetap masuk penyebut akurasi.
+- [ ] Hitung confusion matrix, error ukuran, latensi dan analisis kegagalan.
+- [ ] Lengkapi identitas, kontribusi nyata, screenshot, PDF/presentasi dan video dari bukti aktual.
+- [ ] Uji paket pada laptop anggota kelompok.
+
+## Prioritas berikutnya
+
+Selesaikan publikasi Render/Vercel serta hasil Colab, kemudian buktikan kamera Android dan kalibrasi pada domain cloud. Versi laptop/SQLite tetap cadangan. Tidak ada catatan percobaan yang ditambahkan ke ledger produksi selama migrasi; satu catatan lama dipertahankan. Lanjutkan 9 uji warna, 9 uji ukuran, 15 buah integrasi dan 30 buah evaluasi. Bukti rinci ada di [CLOUD_STATUS.md](CLOUD_STATUS.md).

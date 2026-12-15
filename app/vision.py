@@ -1,0 +1,143 @@
+from datetime import datetime
+from io import BytesIO
+from pathlib import Path
+import hashlib
+import json
+import threading
+import warnings
+
+import cv2
+import numpy as np
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+from app.config import CLASSES
+
+
+def decode_image(data, max_pixels):
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', Image.DecompressionBombWarning)
+            with Image.open(BytesIO(data)) as source:
+                if source.format not in {'JPEG', 'PNG', 'WEBP'} or source.width * source.height > max_pixels:
+                    raise ValueError('Gunakan JPG, PNG, atau WebP maksimal 16 megapiksel.')
+                if min(source.size) < 48:
+                    raise ValueError('Resolusi gambar terlalu kecil.')
+                image = ImageOps.exif_transpose(source).convert('RGB')
+                return cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR)
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError, Image.DecompressionBombWarning):
+        raise ValueError('Berkas tidak dapat dibaca sebagai gambar yang aman.') from None
+
+
+class Detector:
+    def __init__(self, settings):
+        self.settings = settings
+        self.model = None
+        self.reason = 'Checkpoint tiga kelas belum tersedia. Siapkan dataset dan jalankan training.'
+        self.sha256 = None
+        self.version = None
+        self.input_size = settings.image_size
+        self.lock = threading.Lock()
+        path = settings.model_path
+        meta_path = path.with_suffix('.json')
+        if not path.is_file() or not meta_path.is_file():
+            return
+        try:
+            meta = json.loads(meta_path.read_text(encoding='utf-8'))
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if meta.get('sha256') != digest or meta.get('architecture') != 'yolo11n' or meta.get('classes') != list(CLASSES.values()):
+                self.reason = 'Metadata atau checksum checkpoint tidak cocok.'
+                return
+            size = int(meta.get('input_size', settings.image_size))
+            if not 256 <= size <= 1280 or size % 32:
+                self.reason = 'Ukuran input pada metadata model tidak valid.'
+                return
+            if path.suffix.lower() == '.onnx':
+                from app.onnx_detector import OnnxRunner
+                model = OnnxRunner(path, size)
+            else:
+                from ultralytics import YOLO
+                model = YOLO(str(path), task='detect')
+            names = {int(k): v for k, v in model.names.items()}
+            if names != CLASSES or model.task != 'detect':
+                self.reason = 'Checkpoint bukan detector dengan tiga kelas proyek yang benar.'
+                return
+            self.model, self.sha256 = model, digest
+            self.input_size = size
+            if not 256 <= self.input_size <= 1280 or self.input_size % 32:
+                self.model = None
+                self.reason = 'Ukuran input pada metadata model tidak valid.'
+                return
+            self.version = meta.get('version', digest[:12])
+            self.reason = None
+        except Exception:
+            self.reason = 'Checkpoint gagal dimuat. Periksa metadata dan runtime model pada laptop.'
+
+    def health(self):
+        return {'ready': self.model is not None, 'reason': self.reason,
+                'architecture': 'YOLO11n', 'version': self.version, 'sha256': self.sha256, 'input_size': self.input_size,
+                'runtime': 'onnxruntime' if self.settings.model_path.suffix.lower() == '.onnx' else 'pytorch'}
+
+    def predict(self, image):
+        with self.lock:
+            if self.settings.model_path.suffix.lower() == '.onnx':
+                return self.model.infer(image, min(.2, self.settings.confidence))
+            result = self.model.predict(image, conf=min(.2, self.settings.confidence), imgsz=self.input_size,
+                                        device=self.settings.device, verbose=False)[0]
+        return [{'class_id': int(b.cls.item()), 'confidence': float(b.conf.item()),
+                 'bbox': [round(float(v), 2) for v in b.xyxy[0].tolist()]} for b in result.boxes]
+
+
+def measure(image, bbox, calibration, geometry):
+    height, width = image.shape[:2]
+    x1, y1, x2, y2 = [int(round(v)) for v in bbox]
+    x1, y1, x2, y2 = max(0, x1), max(0, y1), min(width, x2), min(height, y2)
+    crop = image[y1:y2, x1:x2]
+    value = {'rgb_mean': None, 'diameter_cm': None, 'size_class': None, 'diameter_px': None,
+             'mask_status': 'invalid', 'diameter_mask_status': 'invalid', 'rgb_method': None,
+             'calibration_id': None, 'measurement_reason': 'Mask kulit belum valid.'}
+    if crop.size == 0:
+        return value
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    mask = cv2.inRange(hsv, np.array([0, 55, 35], dtype=np.uint8), np.array([95, 255, 255], dtype=np.uint8))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    # A conservative central patch samples actual skin pixels while avoiding
+    # branches/leaves that can join the outer contour on orchard references.
+    # This patch is used for RGB only, never as an invented diameter boundary.
+    ch, cw = crop.shape[:2]
+    center = np.zeros(mask.shape, dtype=np.uint8)
+    center[int(.2*ch):max(int(.8*ch),int(.2*ch)+1), int(.2*cw):max(int(.8*cw),int(.2*cw)+1)] = 255
+    rgb_mask = cv2.bitwise_and(mask, center)
+    if cv2.countNonZero(rgb_mask) >= max(25, cv2.countNonZero(center)*.60):
+        blue, green, red, _ = cv2.mean(crop, mask=rgb_mask)
+        value.update(rgb_mean=[round(red, 1), round(green, 1), round(blue, 1)], mask_status='valid', rgb_method='central_skin_hsv_patch')
+        value['measurement_reason'] = 'RGB tersedia dari area tengah kulit; kontur diameter belum valid.'
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return value
+    contour = max(contours, key=cv2.contourArea)
+    area = cv2.contourArea(contour)
+    perimeter = cv2.arcLength(contour, True)
+    if area < crop.shape[0] * crop.shape[1] * .25 or perimeter == 0 or 4 * np.pi * area / perimeter**2 < .45:
+        return value
+    skin_mask = np.zeros(crop.shape[:2], dtype=np.uint8)
+    cv2.drawContours(skin_mask, [contour], -1, 255, -1)
+    skin_mask = cv2.bitwise_and(skin_mask, mask)
+    blue, green, red, _ = cv2.mean(crop, mask=skin_mask)
+    (_, _), (cw, ch), _ = cv2.minAreaRect(contour)
+    diameter_px = float(max(cw, ch))
+    if value['rgb_mean'] is None:
+        value.update(rgb_mean=[round(red, 1), round(green, 1), round(blue, 1)], mask_status='valid', rgb_method='validated_skin_contour')
+    value.update(diameter_px=round(diameter_px, 2), diameter_mask_status='valid')
+    if not calibration or calibration.get('geometry') != geometry:
+        value['measurement_reason'] = 'Kalibrasi belum ada atau kamera/resolusi berubah.'
+        return value
+    diameter_cm = diameter_px / calibration['pixels_per_cm']
+    if not .1 <= diameter_cm <= 30:
+        value['measurement_reason'] = 'Estimasi di luar rentang aplikasi 0,1-30 cm. Periksa skala acuan dan posisi kamera.'
+        return value
+    value.update(diameter_cm=round(diameter_cm, 2), calibration_id=calibration['id'],
+                 size_class='kecil' if diameter_cm < calibration['small_cm'] else 'sedang' if diameter_cm <= calibration['large_cm'] else 'besar',
+                 measurement_reason='Estimasi pada setup terkalibrasi; validasi penggaris tetap diperlukan.')
+    return value
+

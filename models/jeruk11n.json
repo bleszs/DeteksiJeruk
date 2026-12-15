@@ -1,0 +1,39 @@
+{
+  "architecture": "yolo11n",
+  "classes": [
+    "mentah",
+    "setengah_matang",
+    "matang"
+  ],
+  "sha256": "bd1b589460fbb74951cf23eb4feb24a1a5f88a535d9f603024faff4044ef7298",
+  "version": "jeruk11n",
+  "source_checkpoint": "D:\\JerukDeteksi\\runs\\jeruk11n\\weights\\best.pt",
+  "input_size": 416,
+  "epochs_requested": 30,
+  "batch": 4,
+  "training_device": "0",
+  "dataset_sha256": "e222f77409dc341e4d65e356f916e6ff8788c3dfbf54684cada6809792596be1",
+  "audit_sha256": "1960cd521cde22149baffab8639e4a04607cee7fe11a1d72e3a1fc220c5b0ee2",
+  "python": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+  "packages": {
+    "ultralytics": "8.4.238",
+    "torch": "2.5.1+cu121",
+    "torchvision": "0.20.1+cu121"
+  },
+  "evaluation_status": "source held-out images evaluated; physical Android/fruit validation pending",
+  "manifest_sha256": "f6104b9732912df7b008855cc429bf31969e4acb02a067cea8315d88fe24030d",
+  "evaluation_report": "data/evaluation/source-baseline/metrics.json",
+  "source_pytorch_sha256": "f73e8c07e7622724aba5cbab7c573ea1b9053bc4ba223f17a5fb5ddd75207b4c",
+  "format": "onnx",
+  "input_layout": "NCHW",
+  "dtype": "float32",
+  "export_opset": 17,
+  "training_origin": "local_laptop",
+  "export_packages": {
+    "ultralytics": "8.4.238",
+    "onnx": "1.17.0",
+    "torch": "2.5.1+cu121"
+  },
+  "onnx_parity_status": "passed on 94 source test images",
+  "onnx_parity_report": "data/verification/onnx-report.json"
+}

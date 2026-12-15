@@ -1,0 +1,44 @@
+# Secrets and private certificates
+.env
+.env.*
+!.env.example
+!.env.cloud.example
+*.key
+*.pem
+*.pfx
+
+# Python and editor artifacts
+.venv/
+.venv-training/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.idea/
+.vscode/
+
+# Runtime data, dataset exports and training artifacts
+/data/**
+!/data/research/
+!/data/research/buah-jeruk-ufe2l/
+!/data/research/buah-jeruk-ufe2l/ATTRIBUTION.md
+!/data/research/buah-jeruk-ufe2l/preview_1.jpg
+!/data/research/buah-jeruk-ufe2l/preview_2.jpg
+!/data/research/buah-jeruk-ufe2l/preview_3.jpg
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.pt
+*.onnx
+/runs/
+/web-dist/
+/.vercel/
+!/models/jeruk11n.onnx
+*.zip
+
+# Future web build artifacts
+node_modules/
+dist/

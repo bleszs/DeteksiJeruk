@@ -1,0 +1,18 @@
+# Human-maintained direct dependencies. Tested pins are in requirements.lock.txt.
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+tzdata
+pillow
+numpy
+opencv-python
+httpx
+pyyaml
+cryptography
+ultralytics
+pytest
+playwright
+onnxruntime
+psycopg[binary]
+psycopg-pool

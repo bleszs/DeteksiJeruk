@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: jerukdeteksi-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.cloud.txt
+    startCommand: python -m uvicorn app.asgi:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log --no-proxy-headers
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: JERUK_MODE
+        value: cloud
+      - key: JERUK_MODEL_PATH
+        value: models/jeruk11n.onnx
+      - key: JERUK_DATA_DIR
+        value: /tmp/jeruk-runtime
+      - key: DATABASE_URL
+        sync: false
+      - key: JERUK_ACCESS_CODE
+        sync: false
+      - key: JERUK_PROXY_SECRET
+        sync: false
+      - key: JERUK_PUBLIC_ORIGINS
+        sync: false
+      - key: BLYNK_SERVER
+        value: blynk.cloud
+      - key: BLYNK_AUTH_TOKEN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: jeruk-captures

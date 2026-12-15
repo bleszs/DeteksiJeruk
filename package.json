@@ -1,0 +1,8 @@
+{
+  "name": "jerukdeteksi-dashboard",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "24.x"},
+  "scripts": {"build": "node scripts/build-web.mjs", "test:proxy": "node --test tests/proxy.test.mjs"}
+}

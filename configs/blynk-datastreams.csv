@@ -1,0 +1,16 @@
+virtual_pin,name,type,min,max,unit,default,notes
+V0,R valid terakhir,Double,0,255,,0,Pasangkan dengan status validitas V12 dan waktu V13
+V1,G valid terakhir,Double,0,255,,0,Pasangkan dengan status validitas V12 dan waktu V13
+V2,B valid terakhir,Double,0,255,,0,Pasangkan dengan status validitas V12 dan waktu V13
+V3,Diameter valid terakhir,Double,0,30,cm,0,Nilai kosong tidak diganti nol; baca V12
+V4,Kategori terakhir,String,,,,Belum ada hasil,Tiga kelas atau Tidak terklasifikasi
+V5,Jumlah mentah,Integer,0,1000000,,0,Counter absolut
+V6,Jumlah setengah matang,Integer,0,1000000,,0,Counter absolut
+V7,Jumlah matang,Integer,0,1000000,,0,Counter absolut
+V8,Status simulasi,String,,,,Simulasi belum berjalan,Bukan servo fisik
+V9,Confidence terakhir,Double,0,1,,0,Skor model bukan akurasi
+V10,Jumlah tolak,Integer,0,1000000,,0,Bukan kelas YOLO keempat
+V11,ID hasil terakhir,String,,,,,Cocokkan dengan ledger lokal
+V12,Validitas data,String,,,,Belum ada pengukuran,Status RGB dan diameter pada event terbaru
+V13,Waktu pengukuran,String,,,,Belum ada pengukuran,Waktu catatan di laptop
+V14,Sesi,String,,,,,Identitas sesi lokal
