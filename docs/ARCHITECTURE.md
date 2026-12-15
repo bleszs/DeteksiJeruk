@@ -2,13 +2,13 @@
 
 ## Target cloud terbaru (D010)
 
-Permintaan pengguna 15 Desember mengganti deployment utama menjadi Vercel (web + proxy API), Render (FastAPI satu worker dan YOLO11n ONNX CPU), PostgreSQL/Storage Supabase (data persisten dan foto privat), serta Blynk. Colab menjadi tempat training/evaluasi/ekspor. Detail setup pada [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md). Bagian laptop/SQLite berikut mendokumentasikan baseline cadangan.
+Deployment utama yang diuji memakai Vercel (web operator dan proxy API), Railway (FastAPI satu worker dan YOLO11n ONNX CPU), PostgreSQL/Storage Supabase (data persisten dan foto privat), serta Blynk sebagai monitor ringkas. Colab menjadi tempat training/evaluasi/ekspor. Detail setup pada [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md). Bagian laptop/SQLite berikut mendokumentasikan baseline cadangan.
 
-Proxy Vercel mempertahankan cookie satu origin dan menambahkan secret server ke API Render. Origin dashboard diizinkan secara eksplisit; kode akses kelompok minimal 16 karakter. Semua sesi, gate, analisis, kalibrasi, ledger dan high-water mark Blynk memakai schema privat PostgreSQL. Connection pool dibatasi tiga koneksi; advisory lock sesi mencegah dua pengirim Blynk. Gunakan Supabase Session pooler 5432. Runtime cloud tidak menggunakan SQLite sementara atau menginstal PyTorch.
+Proxy Vercel mempertahankan cookie satu origin dan menambahkan secret server ke API Railway. Origin dashboard diizinkan secara eksplisit; kode akses kelompok minimal 16 karakter. Semua sesi, gate, analisis, kalibrasi, ledger dan high-water mark Blynk memakai schema privat PostgreSQL. Connection pool dibatasi tiga koneksi; advisory lock sesi mencegah dua pengirim Blynk. Gunakan Supabase Session pooler 5432. Runtime cloud tidak menggunakan SQLite sementara atau menginstal PyTorch.
 
 Frame browser cloud dibatasi 3 MiB. Koleksi foto cloud diunggah ke bucket privat Storage; gambar deteksi tidak disimpan otomatis. Internet wajib untuk mode cloud. Bukti satu event lama dipindahkan dengan ID dan acknowledgement tetap sama tidak dianggap eksperimen buah baru atau hasil training Colab.
 
-Status: rancangan inti diimplementasikan pada `app/main.py`, `storage.py`, `vision.py` dan `cloud.py`. Model kustom terlatih telah dimuat dan diuji melalui API; akses baca token/pin Blynk terverifikasi. Kamera HP fisik, ukuran dan pengiriman hasil pertama masih memerlukan bukti.
+Status: rancangan inti diimplementasikan pada `app/main.py`, `storage.py`, `vision.py` dan `cloud.py`. Model kustom terlatih telah dimuat dan diuji melalui API; akses baca token/pin Blynk terverifikasi. Kamera HP fisik, ketelitian ukuran dan alur banyak buah masih memerlukan bukti.
 
 ## Komponen
 

@@ -1,6 +1,6 @@
 # Panduan Blynk untuk pemula: dari layar awal sampai terhubung
 
-Status 15 Desember 2026: template JerukDeteksi, V0–V14, device Laptop Kelompok dan widget dibuat pengguna. API baca berhasil; kategori, counter, RGB, ID, waktu dan validitas dari satu catatan lokal mentah sesuai dengan Blynk. Susunan widget akhir belum dilihat langsung oleh agen; uji diameter dan banyak buah belum selesai. Credential tetap hanya di `.env` lokal. Tahap berikutnya kamera Android HTTPS dan kalibrasi, lihat [RUNBOOK.md](RUNBOOK.md).
+Status 15 Desember 2026: template JerukDeteksi, V0–V14, device Laptop Kelompok dan widget dibuat pengguna. API baca berhasil; kategori, counter, RGB, ID, waktu dan validitas dari satu catatan lokal mentah sesuai dengan Blynk. Susunan widget akhir belum dilihat langsung oleh agen; uji diameter dan banyak buah belum selesai. Credential tetap hanya di `.env` lokal. Tahap berikutnya kamera Android pada dashboard Vercel, kalibrasi, dan pencocokan hasil buah baru dengan Blynk. Lihat [CLOUD_STATUS.md](CLOUD_STATUS.md).
 
 ## Langkah kalian sekarang: membuat kotak hasil pada dashboard
 
@@ -60,9 +60,9 @@ Pemeriksaan API berhasil mengenali semua V0–V14. V4, V8, V11, V12, V13 dan V14
 
 Aplikasi baru mengirim hasil sesudah keputusan nyata **dicatat**, bukan sekadar ketika dashboard dibuka atau foto dipilih. Server sudah dijalankan ulang setelah token disimpan. Status cloud dapat menunggu selama belum ada catatan; itu belum membuktikan kegagalan koneksi.
 
-Untuk pengujian pertama, buka `http://127.0.0.1:8000` pada laptop, hubungkan sesi, lalu unggah foto satu jeruk milik kelompok. Jalankan analisis sampai stabil dan tombol **Catat hasil** aktif; catat sekali. Periksa kategori, counter, waktu dan ID hasil yang sama pada Blynk. Foto ini tetap pengujian foto unggahan, bukan bukti kamera Android langsung. Diameter boleh kosong bila belum dikalibrasi; lihat Validitas data agar angka default/lama tidak dianggap ukuran buah tersebut.
+Untuk pengujian cloud berikutnya, buka `https://deteksijeruk-cloud.vercel.app` pada HP, masuk dengan kode akses kelompok, lalu gunakan kamera atau foto satu jeruk milik kelompok. Alur `http://127.0.0.1:8000` hanya untuk mode lokal cadangan pada laptop. Jalankan analisis sampai stabil dan tombol **Catat hasil** aktif; catat sekali. Periksa kategori, counter, waktu dan ID hasil yang sama pada Blynk. Foto ini tetap pengujian foto unggahan, bukan bukti kamera Android langsung. Diameter boleh kosong bila belum dikalibrasi; lihat Validitas data agar angka default/lama tidak dianggap ukuran buah tersebut.
 
-Jika setelah pencatatan nyata cloud belum tersinkron, periksa status pada aplikasi. Jangan mengisi angka sensor secara manual di Blynk untuk membuatnya tampak berhasil. Aplikasi Blynk di Android untuk pemantauan; kamera jeruk dibuka melalui halaman JerukDeteksi dengan HTTPS sesuai [RUNBOOK.md](RUNBOOK.md).
+Jika setelah pencatatan nyata Blynk belum tersinkron, periksa status pada aplikasi. Jangan mengisi angka sensor secara manual di Blynk untuk membuatnya tampak berhasil. Aplikasi Blynk di Android untuk pemantauan; kamera jeruk dibuka melalui halaman JerukDeteksi dengan HTTPS sesuai [RUNBOOK.md](RUNBOOK.md).
 
 Panduan ini diperluas setelah pengguna memperlihatkan layar **New Datastream** yang hanya menampilkan Datastream Name serta halaman **Create New Device** berisi katalog contoh. Jangan menganggap kolom yang tidak terlihat di screenshot sudah tersedia. Ikuti langkah kecil dan cocokkan layar sebelum melanjutkan.
 

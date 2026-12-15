@@ -2,6 +2,17 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Audit alur web dan Blynk
+
+- [x] Pengguna memutuskan mempertahankan keduanya: web Vercel untuk operasi kamera/YOLO/kalibrasi/riwayat, Blynk untuk ringkasan pemantauan (D012).
+- [x] Satu hasil lama sudah tercatat di ledger dan nilai Blynk cocok; dashboard cloud publik dan inferensi ONNX dasar berfungsi.
+- [ ] Periksa langsung susunan widget device Blynk yang final dan bandingkan nilai/ID/waktu dari hasil buah baru pada web dan Blynk.
+- [ ] Buktikan kamera Android fisik, izin kamera dan penghentian track melalui HTTPS domain Vercel.
+- [ ] Kalibrasi ukuran dengan acuan dan penggaris pada setup kamera tetap; nilai diameter tanpa kalibrasi tetap kosong.
+- [ ] Uji 15 buah berurutan, putus koneksi/pulih dan 30 buah baru; hasil sumber 94 gambar tidak mengganti bukti fisik.
+- [ ] Selesaikan pemeriksaan kesesuaian ONNX dari run Colab. Laporan Colab menunjukkan 1 dari 94 gambar berbeda antara PyTorch dan ONNX; akurasi keputusan sumber ONNX 92,55%. Detail kelas/skor/kotak gambar itu sedang diperiksa sebelum menetapkan perbaikan. Model cloud tetap baseline laptop sampai artefak Colab lolos audit.
+- [ ] Ukur RAM hosting dan latensi berulang; cek anggaran layanan berdasarkan penggunaan nyata.
+
 ## Target migrasi cloud (permintaan terbaru pengguna)
 
 - [x] Catat D010 dan perbarui lingkup: Colab, ONNX, Supabase, Render, Vercel dan Blynk.

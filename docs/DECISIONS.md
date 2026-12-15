@@ -1,5 +1,11 @@
 # Keputusan dan asumsi
 
+## D012: Web operator dan Blynk pemantauan dipertahankan
+
+Pengguna memilih mempertahankan keduanya. Web Vercel dipakai untuk kamera HP, deteksi YOLO, kalibrasi, pencatatan, riwayat dan CSV. Blynk menampilkan ringkasan kategori, counter, ID/waktu terakhir, validitas ukur dan simulasi. Blynk tidak menerima frame kamera atau menjalankan YOLO. Satu hasil disimpan dahulu di PostgreSQL, lalu snapshot dikirim ke Blynk tanpa menambah hitungan kedua. Widget Blynk tidak perlu menduplikasi seluruh fitur web.
+
+Bukti saat ini: web publik dan satu hasil yang cocok dengan Blynk sudah diperiksa. Tata letak akhir widget, kamera Android, kalibrasi dan rangkaian buah masih menunggu uji nyata.
+
 ## D011: Railway sebagai pengganti backend Render
 
 Pengguna menanyakan Railway setelah API Render menolak pembuatan service Free dengan HTTP 402 dan permintaan informasi pembayaran. Jalur Railway disiapkan dengan Dockerfile Python/ONNX eksplisit; Colab, Supabase, Vercel dan Blynk tidak berubah. Ketentuan Railway Free yang diperiksa 15 Desember: tanpa kartu, kredit penggunaan bulanan dan batas 0,5 GB RAM per service; layanan dapat tidur dan berhenti saat kredit habis. Tidak memilih Hobby/Pro atau membeli kapasitas.
@@ -8,11 +14,11 @@ Dockerfile dipakai agar package.json frontend tidak menyebabkan backend terdetek
 
 ## D010: Migrasi cloud yang diminta pengguna, 15 Desember 2026
 
-Pengguna secara eksplisit meminta training Google Colab serta aplikasi Render, Supabase, Vercel dan ONNX. Keputusan ini menggantikan lokasi eksekusi awal pada D002/D003 untuk deployment utama: browser HP/Vercel -> API Render/ONNX -> PostgreSQL Supabase -> Blynk. SQLite dan PyTorch lokal tetap cadangan serta referensi pembanding. Model/ID kelas tidak berubah.
+Pengguna secara eksplisit meminta training Google Colab serta aplikasi Render, Supabase, Vercel dan ONNX. Keputusan ini menggantikan lokasi eksekusi awal pada D002/D003 untuk deployment utama: browser HP/Vercel -> API Railway/ONNX (pengganti Render menurut D011) -> PostgreSQL Supabase -> Blynk. SQLite dan PyTorch lokal tetap cadangan serta referensi pembanding. Model/ID kelas tidak berubah.
 
 Colab disiapkan sebagai notebook reproduksi training, evaluasi dan ekspor; run laptop yang sudah terjadi tidak diganti namanya menjadi hasil Colab. Model sekarang dapat diekspor untuk menguji deployment sambil menunggu run Colab yang benar-benar dijalankan pengguna. Tidak ada klaim training Colab sudah berlangsung.
 
-Cloud memerlukan internet. Mode cloud tidak menjanjikan inferensi offline ketika internet putus. Data, gate, sesi, kalibrasi dan acknowledgement Blynk harus persisten di PostgreSQL; foto koleksi pada bucket privat Supabase Storage. Token database/Blynk/Storage tetap server-side. Login cloud menggunakan kode akses kelompok yang kuat; proxy Vercel ke Render memiliki secret tersendiri, tidak ditaruh pada JavaScript browser. Gunakan satu worker API untuk satu stasiun sortir; pengiriman cloud dikunci di database.
+Cloud memerlukan internet. Mode cloud tidak menjanjikan inferensi offline ketika internet putus. Data, gate, sesi, kalibrasi dan acknowledgement Blynk harus persisten di PostgreSQL; foto koleksi pada bucket privat Supabase Storage. Token database/Blynk/Storage tetap server-side. Login cloud menggunakan kode akses kelompok yang kuat; proxy Vercel ke Railway memiliki secret tersendiri, tidak ditaruh pada JavaScript browser. Gunakan satu worker API untuk satu stasiun sortir; pengiriman cloud dikunci di database.
 
 Paket gratis diprioritaskan; kapasitas memori/latensi harus diukur, layanan dapat tidur, dan tidak ada jaminan selalu aktif. Pembelian, akun baru dan publikasi belum dilakukan. Status sebenarnya dicatat di ROADMAP dan panduan deployment.
 

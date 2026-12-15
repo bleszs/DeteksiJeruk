@@ -1,8 +1,8 @@
 # Status implementasi dan bukti
 
-## Migrasi cloud yang sedang berlangsung
+## Deployment cloud dan uji lapangan
 
-Permintaan terbaru pengguna mengganti deployment utama menjadi Colab/ONNX/Supabase/Render/Vercel. ONNX telah lulus parity 94 gambar; PostgreSQL/Storage Supabase nyata dan preview dashboard cloud telah diperiksa. Satu catatan lama dipertahankan, bukan pengukuran baru. 25 test Python dan 2 test proxy Node lulus. Hasil Colab dan publikasi URL hosting belum diklaim selesai. Lihat [CLOUD_STATUS.md](CLOUD_STATUS.md) dan [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md). Bagian di bawah mencatat baseline lokal sebelumnya.
+Deployment utama memakai Vercel/Railway/ONNX/Supabase/Blynk; keputusan D011 dan D012 menjelaskan penggantian Render dan pembagian peran web/Blynk. ONNX lulus parity 94 gambar; PostgreSQL/Storage Supabase dan dashboard publik telah diuji. Satu catatan lama dipertahankan, bukan pengukuran baru. 25 test Python dan 2 test proxy Node lulus. Hasil training/evaluasi Colab dan uji kamera Android fisik belum terverifikasi. Lihat [CLOUD_STATUS.md](CLOUD_STATUS.md) dan [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md). Bagian di bawah mencatat baseline lokal sebelumnya.
 
 Pembaruan 15 Desember 2026. Aplikasi dan baseline model tersedia; satu hasil lokal sudah sesuai dengan Blynk. Pengujian Android dan ketelitian ukuran masih diperlukan.
 

@@ -123,10 +123,18 @@ if __name__ == '__main__':
         print({k:v for k,v in report.items() if k!='metrics'})
     '''),cell('code', '''
         onnx=artifacts/'jeruk11n.onnx'
-        subprocess.check_call([sys.executable,'scripts/export_onnx.py','--model',str(checkpoint),'--output',str(onnx)])
-        subprocess.check_call([sys.executable,'scripts/check_onnx.py','--pytorch',str(checkpoint),'--onnx',str(onnx),
-                               '--data',str(dataset),'--output',str(work/'evaluation/onnx-parity.json')])
-        print('Ekspor/parity selesai. Bila sel gagal, periksa sebelum mengganti model deployment.')
+        if not onnx.exists():
+            subprocess.check_call([sys.executable,'scripts/export_onnx.py','--model',str(checkpoint),'--output',str(onnx)])
+        parity=work/'evaluation/onnx-parity.json'
+        result=subprocess.run([sys.executable,'scripts/check_onnx.py','--pytorch',str(checkpoint),'--onnx',str(onnx),
+                               '--data',str(dataset),'--output',str(parity)],text=True,capture_output=True)
+        print(result.stdout[-5000:]);print(result.stderr[-5000:])
+        if result.returncode:
+            if parity.exists():
+                differences=json.loads(parity.read_text()).get('parity_disagreements',[])
+                print('Gambar dengan perbedaan:',differences[:10],'; jumlah:',len(differences))
+            raise RuntimeError('Pemeriksaan ONNX gagal; lihat pesan dan daftar gambar di atas.')
+        print('Ekspor/parity selesai.')
     '''),cell('code', '''
         result=work/'jeruk-colab-output.zip'
         with zipfile.ZipFile(result,'w',zipfile.ZIP_DEFLATED) as z:

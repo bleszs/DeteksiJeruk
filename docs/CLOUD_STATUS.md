@@ -12,7 +12,7 @@
 | Proxy Vercel | Cookie diteruskan, body multipart dipertahankan, secret palsu diganti dan ukuran dibatasi | 2 test Node lulus |
 | Dashboard cloud | Login, cookie satu origin, count, riwayat dan panduan cloud pada 1440/390 px | Lulus pada URL Vercel publik + backend Railway/Supabase, server lokal dihentikan |
 | Tes Python | 25 test termasuk integrasi PostgreSQL nyata; hasil stub hanya pada schema uji acak yang dihapus | Lulus |
-| Google Colab | Notebook enam sel kode tervalidasi syntax; paket input 35,1 MiB tetap sama. Pin ONNX 1.17.0 diganti 1.19.1 yang memiliki wheel Linux/Python 3.13 | Pengguna mengonfirmasi instalasi berhasil dan nama GPU muncul; hasil training/evaluasi belum diterima |
+| Google Colab | Notebook enam sel kode tervalidasi syntax; paket input 35,1 MiB tetap sama. Pin ONNX 1.17.0 diganti 1.19.1 yang memiliki wheel Linux/Python 3.13. Pengguna menjalankan evaluasi dan ekspor; laporan parity yang mereka baca menunjukkan satu perbedaan pada 94 gambar serta keputusan sumber ONNX 92,55% | Instalasi/GPU berhasil menurut pengguna; penyebab satu perbedaan sedang diperiksa; ZIP output belum diterima dan model Colab belum dipasang |
 | Render | Pembuatan service Free lewat API ditolak HTTP 402 karena verifikasi pembayaran | Tidak membuat service/paket berbayar; diganti Railway |
 | Railway publik | Service jerukdeteksi-api, satu replica, port 8000; deployment SUCCESS dan healthcheck lulus | Aktif |
 | Vercel publik | Project deteksijeruk-cloud, deployment READY, frontend dan proxy API | Aktif |

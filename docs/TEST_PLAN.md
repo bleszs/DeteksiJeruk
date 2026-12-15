@@ -1,6 +1,6 @@
 # Rencana pengujian dan bukti
 
-Status baseline awal: semua kasus belum dijalankan. Pada iterasi aplikasi, 21 unit/integration test software serta browser check sudah lulus; bukti ada di `IMPLEMENTATION_STATUS.md` dan `data/verification/`. Kasus di bawah tetap merupakan rencana penerimaan lengkap: test dengan stub atau kamera browser uji tidak meluluskan pengukuran/model/HP/cloud nyata. Simpan hasil aktual terpisah; jangan mengisi tabel dengan angka perkiraan.
+Status: sebagian uji software telah berjalan (25 test Python dan 2 test Node, dashboard cloud publik); bukti ada di `IMPLEMENTATION_STATUS.md` dan `data/verification/`. Kasus di bawah tetap merupakan rencana penerimaan lengkap: test dengan stub atau kamera browser uji tidak meluluskan pengukuran/model/HP/cloud nyata. Simpan hasil aktual terpisah; jangan mengisi tabel dengan angka perkiraan.
 
 ## Ketertelusuran kebutuhan
 
@@ -16,8 +16,8 @@ Status baseline awal: semua kasus belum dijalankan. Pada iterasi aplikasi, 21 un
 | T08 | F08/F09 | Jeruk menetap, request commit ganda, respons hilang, reconnect/restart | Satu event/counter; event sama idempotent; konflik ID ditolak |
 | T09 | F08/F10 | 15 jeruk masuk-keluar area ukur berurutan | 15 hasil aktual tercatat satu per buah; counter dan data cloud sesuai catatan |
 | T10 | F10 | Snapshot baru, snapshot tertunda, timeout, pengiriman ulang | Counter absolut benar; cloud tidak berhenti pada snapshot lama; token tidak bocor |
-| T11 | F11 | Putus internet, LAN dan HTTPS lokal tetap aktif | Inferensi/pencatatan berjalan; sync pending; pulih tanpa duplikasi |
-| T12 | F12 | Putus hubungan HP-laptop atau tunnel internet | UI menunjukkan putus dan tidak mengklaim inferensi baru |
+| T11 | F11 | Putus internet cloud; uji mode lokal cadangan secara terpisah dengan LAN dan HTTPS aktif | Cloud menghentikan inferensi baru; mode lokal mencatat dan menunda Blynk; pulih tanpa duplikasi |
+| T12 | F12 | Putus hubungan HP-Railway/Vercel; uji HP-laptop hanya untuk mode lokal | UI menunjukkan putus dan tidak mengklaim inferensi baru |
 | T13 | F13 | Ekspor, restart, riwayat sesi | CSV sesuai ledger; waktu/versi dapat ditelusuri; tidak ada token/mock |
 | T14 | F15 | Minimal 30 buah uji, 10 per kelas, di luar training/validasi | Ground truth manual, prediksi, confusion matrix, akurasi dan penolakan |
 | T15 | F03/F15 | Kondisi cahaya/posisi berubah dan variasi kulit | Tiga sumber kesalahan terbesar dari hasil nyata, solusi serta contoh salah |
