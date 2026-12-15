@@ -27,7 +27,10 @@ function jsonBody(data){return {method:'POST',headers:{'Content-Type':'applicati
 function updateControls(){
   const hasFrame=!!(state.photo || (state.stream && $('video').videoWidth));
   $('analyze-button').disabled=!state.paired || !hasFrame || state.busy;
-  $('start-camera').disabled=!state.paired || !!state.stream || state.cameraStarting;
+  // Camera preview is local to the browser. Login is required only for server analysis and saving.
+  $('start-camera').disabled=!!state.stream || state.cameraStarting;
+  $('analyze-button').textContent=state.paired?'Analisis foto':'Masuk untuk analisis';
+  $('camera-access-hint').hidden=state.paired;
   $('stop-camera').disabled=!state.stream;
   $('auto-mode').disabled=!state.paired || !state.ready || !state.stream;
   $('mark-reference').disabled=!state.paired || !hasFrame;
@@ -50,6 +53,9 @@ async function refresh(){
       $(`capture-count-${name}`).textContent=`${data.captures[name]} foto`;
     }
     $('calibration-badge').textContent=data.calibration?'Acuan tersimpan':'Belum diatur';
+    $('diameter-help').textContent=data.calibration?
+      'Acuan tersimpan. Diameter tetap kosong jika posisi kamera, resolusi, atau batas kulit buah tidak valid.':
+      'Diameter cm memerlukan kalibrasi. Blynk V3 juga menunggu hasil buah yang sudah terukur dan dicatat.';
     $('rejection-count').textContent=`Tidak terklasifikasi: ${data.summary.counts.tolak} catatan`;
     const cloud=data.cloud;
     $('cloud-footer').textContent=!cloud.configured?'Blynk belum dikonfigurasi':cloud.status==='synced'?
@@ -134,11 +140,12 @@ $('start-camera').addEventListener('click',async()=>{
     await $('video').play();$('camera-empty').hidden=true;$('roi').hidden=false;
     $('viewport').classList.add('has-image');$('camera-status').textContent='Kamera aktif';$('frame-label').textContent='Kamera langsung';
     $('frame-size').textContent=`${$('video').videoWidth} × ${$('video').videoHeight}`;
-    clearResult();message('Kamera aktif. Jaga posisi HP dan cahaya tetap.',true);updateControls();
-  }catch(error){stopCamera();message(error.name==='NotAllowedError'?'Izin kamera belum diberikan. Izinkan kamera melalui pengaturan situs browser.':'Kamera tidak dapat diakses. Tutup aplikasi lain yang memakai kamera, lalu coba kembali.');}
+    clearResult();message(state.paired?'Kamera aktif. Jaga posisi HP dan cahaya tetap.':'Kamera aktif. Masuk dengan kode akses untuk menganalisis dan mencatat hasil.',true);updateControls();
+  }catch(error){stopCamera();const reasons={NotAllowedError:'Izin kamera ditolak. Di browser, buka pengaturan situs untuk alamat ini, izinkan Kamera, lalu muat ulang halaman.',NotFoundError:'Tidak ada kamera yang terdeteksi. Hubungkan kamera atau coba perangkat lain.',NotReadableError:'Kamera sedang dipakai aplikasi lain atau diblokir sistem. Tutup aplikasi kamera/rapat, lalu coba lagi.',OverconstrainedError:'Resolusi kamera tidak tersedia. Coba kamera lain atau pilih foto.'};message(reasons[error.name]||'Kamera belum bisa dibuka. Coba browser Chrome/Edge biasa, periksa izin situs, atau pilih foto.');}
   finally{state.cameraStarting=false;updateControls();}
 });
 $('stop-camera').addEventListener('click',stopCamera);
+$('calibration-shortcut').addEventListener('click',()=>{const details=$('calibration-panel');details.open=true;});
 $('choose-file').addEventListener('click',()=>$('image-file').click());
 async function showPhoto(blob,key=`upload:${crypto.randomUUID()}`){
   stopCamera();state.photo=blob;state.cameraKey=key;state.marking=false;state.points=[];
@@ -245,7 +252,7 @@ $('apply-reference').addEventListener('click',()=>{try{applyReference();}catch(e
 $('calibration-form').addEventListener('submit',async event=>{
   event.preventDefault();try{applyReference();}catch(error){message(error.message);return;}
   const [a,b]=state.points;
-  try{await api('/api/calibrations',jsonBody({geometry:geometry(),pixel_span:Math.hypot(a[0]-b[0],a[1]-b[1]),reference_cm:Number($('reference-cm').value),small_cm:Number($('small-cm').value),large_cm:Number($('large-cm').value),note:$('calibration-note').value}));message('Kalibrasi tersimpan. Bandingkan estimasi dengan penggaris sebelum mengklaim ketelitian.',true);await refresh();}
+  try{await api('/api/calibrations',jsonBody({geometry:geometry(),pixel_span:Math.hypot(a[0]-b[0],a[1]-b[1]),reference_cm:Number($('reference-cm').value),small_cm:Number($('small-cm').value),large_cm:Number($('large-cm').value),note:$('calibration-note').value}));message('Kalibrasi tersimpan. Aktifkan kamera kembali tanpa menggeser HP, lalu bandingkan estimasi jeruk dengan penggaris.',true);await refresh();}
   catch(error){message(error.message);}
 });
 $('invalidate-calibration').addEventListener('click',async()=>{try{await api('/api/calibrations/current',{method:'DELETE'});message('Kalibrasi dibatalkan. Nilai diameter menunggu acuan baru.',true);await refresh();}catch(error){message(error.message);}});

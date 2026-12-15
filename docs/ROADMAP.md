@@ -2,6 +2,15 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Kamera dan ukuran cm setelah laporan pengguna
+
+- [x] Temukan penyebab tombol kamera tidak dapat ditekan sebelum login: kontrol sebelumnya mensyaratkan sesi, padahal pratinjau kamera berjalan lokal di browser. Tombol kamera kini aktif tanpa sesi; analisis dan pencatatan tetap memerlukan kode akses.
+- [x] Tambahkan pesan izin/kamera yang lebih spesifik, penjelasan di dekat tombol analisis, dan tautan langsung ke panel kalibrasi dari nilai diameter.
+- [x] Publikasikan deployment Vercel `dpl_5GKJGwv2KXzfNmZAMN5SGjwpBTuB` READY. Uji kamera sintetis pada browser publik 1440/390 px lulus mulai/henti/tautan kalibrasi tanpa POST atau error JavaScript. Uji login/riwayat/Blynk publik tetap lulus; ledger masih satu catatan.
+- [x] Verifikasi jalur software: diameter tanpa kalibrasi tetap `null`, diameter valid masuk Blynk V3, V0–V14 terbaca melalui API Blynk. Panduan operator ada di [CAMERA_CALIBRATION.md](CAMERA_CALIBRATION.md).
+- [x] Pengguna mengonfirmasi pratinjau kamera muncul pada HP Android fisik dan laptop setelah memuat ulang dashboard Vercel. Penghentian track pada perangkat fisik masih menunggu konfirmasi terpisah.
+- [ ] Lakukan kalibrasi dengan penggaris, simpan hasil jeruk baru, lalu cocokkan diameter/ID/waktu di web dan Blynk V3/V12. Catatan lama tidak memiliki diameter dan tidak berubah otomatis.
+
 ## Rombak antarmuka operator (D013)
 
 - [x] Ganti sidebar lama dengan navigasi horizontal laptop dan navigasi bawah HP; susun layar sesuai urutan kamera → hasil → catat, dengan ringkasan setelah area kerja.

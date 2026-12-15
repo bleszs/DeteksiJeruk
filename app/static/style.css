@@ -18,3 +18,11 @@ form label:not(.toggle-label):not(.sr-only){display:block;font-size:12px;font-we
 @media(max-width:420px){.topbar{gap:8px}.blynk-link{font-size:0}.blynk-link span{font-size:18px;padding:0}.connection{font-size:10px}.workflow span{padding:5px 7px;font-size:9px}.bins{grid-template-columns:1fr}.bin{padding:11px 14px}.bin p{display:block}.bin h3{font-size:12px}.bin strong{font-size:24px}.bin-swatch{height:28px}.camera-empty p{line-height:1.5}.button{font-size:12px}.analysis-controls{align-items:stretch}.analysis-controls .button{width:100%}}
 @media(max-width:760px){form input:not([type=checkbox]),form select{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Explain camera access and calibrated diameter at the point of use. */
+.camera-access-hint{padding:0 20px 12px;color:#425b48}
+.result-panel>.diameter-help{margin-bottom:4px;color:#435c49}
+.calibration-shortcut{display:inline-flex;align-items:center;min-height:36px;margin:0 23px 12px;color:var(--forest);font-size:12px;font-weight:800}
+.calibration-shortcut:hover{text-decoration-thickness:2px}
+#calibration-panel{scroll-margin-top:72px}
+@media(max-width:760px){.camera-access-hint{padding:0 13px 12px}.calibration-shortcut{margin:0 17px 12px}#calibration-panel{scroll-margin-top:16px}}

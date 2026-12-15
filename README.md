@@ -48,6 +48,7 @@ Baseline awal dilatih pada RTX 2050 laptop; notebook Colab disiapkan sebagai jal
 | [Riset dataset publik](docs/DATASET_RESEARCH.md) | Kandidat terverifikasi di halaman sumber dan batas pemeriksaan |
 | [Blynk](docs/BLYNK.md) | Peran cloud, virtual pin, token, dan sinkronisasi |
 | [Blynk untuk pemula](docs/BLYNK_SETUP.md) | Langkah saat ini: membuat widget setelah device dan token siap |
+| [Kamera dan kalibrasi cm](docs/CAMERA_CALIBRATION.md) | Langkah membuka kamera HP/laptop, membuat estimasi diameter, dan melihat V3 di Blynk |
 | [Deployment cloud](docs/CLOUD_DEPLOY.md) | Colab, ONNX, Supabase, Render, Vercel dan pengujian akun |
 | [Data card](docs/DATA_CARD.md) | Sumber CC BY 4.0, kurasi 886 gambar dan batas dataset |
 | [Hasil model](docs/MODEL_REPORT.md) | Konfigurasi training, metrik aktual dan keterbatasan |

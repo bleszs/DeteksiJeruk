@@ -44,6 +44,21 @@ def test_blynk_retry_absolute_counters_and_no_invalid_numbers(monkeypatch):
     assert asyncio.run(worker.sync_once()) is True and len(requests)==2
 
 
+def test_blynk_sends_calibrated_diameter_to_v3_only_for_valid_result():
+    from app.config import Settings
+
+    class CalibratedStore(SnapshotStore):
+        def cloud_snapshot(self):
+            event, counts = super().cloud_snapshot()
+            event['diameter_cm'] = 6.42
+            return event, counts
+
+    worker = BlynkSync(Settings(blynk_token='TEST-TOKEN-NOT-REAL'), CalibratedStore())
+    _, params = worker.snapshot()
+    assert params['v3'] == 6.42
+    assert 'diameter: valid' in params['v12']
+
+
 def test_cloud_error_does_not_leak_token(monkeypatch):
     from app.config import Settings
     worker=BlynkSync(Settings(blynk_token='TEST-SECRET'),SnapshotStore())
