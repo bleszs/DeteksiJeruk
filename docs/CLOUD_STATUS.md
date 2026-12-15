@@ -12,7 +12,7 @@
 | Proxy Vercel | Cookie diteruskan, body multipart dipertahankan, secret palsu diganti dan ukuran dibatasi | 2 test Node lulus |
 | Dashboard cloud | Login, cookie satu origin, count, riwayat dan panduan cloud pada 1440/390 px | Lulus pada URL Vercel publik + backend Railway/Supabase, server lokal dihentikan |
 | Tes Python | 25 test termasuk integrasi PostgreSQL nyata; hasil stub hanya pada schema uji acak yang dihapus | Lulus |
-| Google Colab | Notebook enam sel kode tervalidasi syntax; paket input 35,1 MiB tetap sama. Pin ONNX 1.17.0 diganti 1.19.1 yang memiliki wheel Linux/Python 3.13. Pengguna menjalankan evaluasi dan ekspor; laporan parity yang mereka baca menunjukkan satu perbedaan pada 94 gambar serta keputusan sumber ONNX 92,55% | Instalasi/GPU berhasil menurut pengguna; penyebab satu perbedaan sedang diperiksa; ZIP output belum diterima dan model Colab belum dipasang |
+| Google Colab | Notebook enam sel kode tervalidasi syntax; paket input 35,1 MiB tetap sama. Pin ONNX 1.17.0 diganti 1.19.1 yang memiliki wheel Linux/Python 3.13. ZIP hasil nyata diterima; metadata mencatat Python 3.13.18, Ultralytics 8.4.238, Torch 2.14.1+cu130 dan asal google_colab; hash PT/ONNX cocok. Laporan asli satu perbedaan karena NMS ONNX 0,7 vs PyTorch 0,5. Setelah koreksi, parity lokal 94/94 lulus | Artefak terverifikasi; keputusan aplikasi sumber Colab 87/94 vs baseline 93/94. Model cloud tetap baseline sampai pembandingan jeruk fisik |
 | Render | Pembuatan service Free lewat API ditolak HTTP 402 karena verifikasi pembayaran | Tidak membuat service/paket berbayar; diganti Railway |
 | Railway publik | Service jerukdeteksi-api, satu replica, port 8000; deployment SUCCESS dan healthcheck lulus | Aktif |
 | Vercel publik | Project deteksijeruk-cloud, deployment READY, frontend dan proxy API | Aktif |
@@ -26,4 +26,4 @@ Perbaikan selama migrasi: connection pool PostgreSQL, operasi database worker Bl
 
 Bukti berkas pada mesin kerja: `data/verification/onnx-report.json`, `cloud-runtime.json`, `cloud-migration.json`, `supabase-storage.json`, `cloud-browser.json`, `public-cloud.json`, `public-inference.json`. Viewport mobile bukan bukti kamera Android fisik. Angka RAM 122,4 MiB tetap pengukuran Windows, bukan pengukuran RAM Railway.
 
-Masih diperlukan: hasil training/evaluasi/ekspor Colab nyata, pengujian kamera Android pada domain Vercel, pengukuran RAM Railway dan latensi berulang, uji restart deployment, kalibrasi terhadap penggaris, 15 buah integrasi dan 30 buah uji akhir. Model aktif masih hasil training laptop yang diekspor ONNX; tidak diganti label menjadi hasil Colab.
+Masih diperlukan: pembandingan model Colab/baseline pada jeruk fisik, pengujian kamera Android pada domain Vercel, pengukuran RAM Railway dan latensi berulang, uji restart deployment, kalibrasi terhadap penggaris, 15 buah integrasi dan 30 buah uji akhir. Model aktif masih hasil training laptop yang diekspor ONNX; tidak diganti label menjadi hasil Colab.

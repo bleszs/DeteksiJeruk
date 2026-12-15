@@ -10,8 +10,10 @@ Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberi
 - [ ] Buktikan kamera Android fisik, izin kamera dan penghentian track melalui HTTPS domain Vercel.
 - [ ] Kalibrasi ukuran dengan acuan dan penggaris pada setup kamera tetap; nilai diameter tanpa kalibrasi tetap kosong.
 - [ ] Uji 15 buah berurutan, putus koneksi/pulih dan 30 buah baru; hasil sumber 94 gambar tidak mengganti bukti fisik.
-- [ ] Selesaikan pemeriksaan kesesuaian ONNX dari run Colab. Laporan Colab menunjukkan 1 dari 94 gambar berbeda antara PyTorch dan ONNX; akurasi keputusan sumber ONNX 92,55%. Detail kelas/skor/kotak gambar itu sedang diperiksa sebelum menetapkan perbaikan. Model cloud tetap baseline laptop sampai artefak Colab lolos audit.
+- [x] Koreksi NMS ONNX dari 0,7 menjadi 0,5 sesuai default Ultralytics. Perbandingan ulang model Colab 94/94 dan baseline laptop 94/94 lulus; laporan asli satu perbedaan tetap disimpan.
+- [ ] Bandingkan model Colab dan baseline pada jeruk fisik sebelum memilih deployment. Keputusan aplikasi pada 94 gambar sumber: Colab 87 benar, laptop 93 benar; model aktif tetap baseline laptop.
 - [ ] Ukur RAM hosting dan latensi berulang; cek anggaran layanan berdasarkan penggunaan nyata.
+- [ ] Ulangi test integrasi Supabase pada schema acak ketika koneksi stabil. Audit ini: 24 test lokal lulus; test database nyata gagal membuka schema pada run penuh dan pengulangan tertahan, walaupun koneksi SELECT 1 berhasil. Schema uji dari run yang dihentikan sudah dibersihkan. Hasil sebelumnya 25 test lulus tetap bukti historis, bukan hasil run terbaru.
 
 ## Target migrasi cloud (permintaan terbaru pengguna)
 
@@ -24,12 +26,12 @@ Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberi
 - [x] Bucket Storage privat diuji upload/read/anon-denial serta cleanup.
 - [x] Dashboard/proxy Vercel dan konfigurasi Render disiapkan; 25 test Python dan 2 test Node lulus.
 - [x] Login/dashboard cloud 1440/390 px diperiksa pada preview lokal memakai backend ONNX dan database Supabase nyata.
-- [ ] Terima hasil training/evaluasi Colab dan verifikasi sebelum mengganti model deployment.
+- [x] Terima ZIP training/evaluasi Colab dan verifikasi checksum/asal/kelas serta parity setelah koreksi NMS; deployment model Colab menunggu pembandingan jeruk fisik.
 - [x] Publikasikan paket bersih ke repo GitHub bleszs/DeteksiJeruk.
 - [x] Render API Free ditolak HTTP 402; Railway dipilih pengguna sebagai alternatif.
 - [x] Railway SUCCESS + Vercel READY; uji health/login/riwayat/CSV/inferensi publik tanpa server lokal.
 - [x] Perbaiki instalasi Colab Python 3.13: ONNX 1.19.1; pengguna mengonfirmasi instalasi berhasil dan GPU terdeteksi.
-- [ ] Verifikasi hasil training/evaluasi/ekspor dari run Colab nyata.
+- [x] Verifikasi hasil training/evaluasi/ekspor dari run Colab nyata secara lokal; parity asli gagal satu gambar karena NMS tidak sesuai, laporan ulang lulus 94/94.
 - [ ] Uji restart deployment serta RAM hosting dan latensi berulang.
 - [ ] Uji kamera Android, ukuran dan rangkaian buah sesuai tugas.
 

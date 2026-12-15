@@ -4,7 +4,7 @@
 
 Pengguna memilih mempertahankan keduanya. Web Vercel dipakai untuk kamera HP, deteksi YOLO, kalibrasi, pencatatan, riwayat dan CSV. Blynk menampilkan ringkasan kategori, counter, ID/waktu terakhir, validitas ukur dan simulasi. Blynk tidak menerima frame kamera atau menjalankan YOLO. Satu hasil disimpan dahulu di PostgreSQL, lalu snapshot dikirim ke Blynk tanpa menambah hitungan kedua. Widget Blynk tidak perlu menduplikasi seluruh fitur web.
 
-Bukti saat ini: web publik dan satu hasil yang cocok dengan Blynk sudah diperiksa. Tata letak akhir widget, kamera Android, kalibrasi dan rangkaian buah masih menunggu uji nyata.
+Bukti saat ini: web publik dan satu hasil yang cocok dengan Blynk sudah diperiksa. Model Colab telah diverifikasi secara lokal setelah koreksi NMS, tetapi model aktif tetap baseline laptop karena keputusan pada gambar sumber lebih baik. Tata letak akhir widget, kamera Android, kalibrasi dan rangkaian buah masih menunggu uji nyata.
 
 ## D011: Railway sebagai pengganti backend Render
 

@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parent.parent
@@ -16,6 +17,7 @@ from app.vision import Detector
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--zip',type=Path,required=True)
+    parser.add_argument('--recheck-parity',action='store_true',help='Ulangi parity 94 gambar dengan pemeriksa lokal sebelum import.')
     parser.add_argument('--apply',action='store_true')
     args=parser.parse_args()
     archive_hash=hashlib.sha256(args.zip.read_bytes()).hexdigest()
@@ -27,7 +29,13 @@ if __name__=='__main__':
     training=json.loads(pytorch.with_suffix('.json').read_text())
     metadata=json.loads(onnx.with_suffix('.json').read_text())
     metrics=json.loads((stage/'evaluation/source-test/metrics.json').read_text())
-    parity=json.loads((stage/'evaluation/onnx-parity.json').read_text())
+    original_parity=json.loads((stage/'evaluation/onnx-parity.json').read_text())
+    parity_report=ROOT/'data/verification'/f'colab-parity-{archive_hash[:12]}.json'
+    if args.recheck_parity:
+        subprocess.run([sys.executable,str(ROOT/'scripts/check_onnx.py'),'--pytorch',str(pytorch),
+                        '--onnx',str(onnx),'--data',str(ROOT/'data/datasets/jeruk-reviewed-v1'),
+                        '--output',str(parity_report)],check=True,capture_output=True,text=True)
+    parity=json.loads(parity_report.read_text()) if args.recheck_parity else original_parity
     expected=['mentah','setengah_matang','matang']
     assert training.get('training_origin')=='google_colab','Output tidak mencatat run Google Colab.'
     assert training.get('classes')==expected and metadata.get('classes')==expected
@@ -36,6 +44,8 @@ if __name__=='__main__':
     assert training['sha256']==pytorch_hash==metadata['source_pytorch_sha256']==metrics['model_sha256']
     assert metadata['sha256']==onnx_hash==parity['onnx_sha256']
     assert parity['images']==94 and not parity['parity_disagreements']
+    assert parity['onnx_ready'] and parity['same_preprocessing']=='static square letterbox 416; PyTorch rect=False'
+    assert parity['parity_tolerance']=='same class/count, confidence delta <0.001, box IoU >0.99'
     assert metrics['total_images']==94 and metrics['manifest_sha256']==training['manifest_sha256']
     original=json.loads((ROOT/'data/colab/manifest.json').read_text())
     assert training['dataset_zip_sha256']==original['zip_sha256'],'Arsip input berbeda dari paket kurasi yang diberikan.'
@@ -49,6 +59,10 @@ if __name__=='__main__':
     report={'artifact_verified':True,'origin':'google_colab','archive_sha256':archive_hash,
             'source_test_accuracy_percent':metrics['decision_accuracy_percent'],'onnx_source_accuracy_percent':parity['decision_accuracy_percent'],
             'physical_fruit_accuracy':'not measured by this notebook','apply':args.apply,'stage':str(stage)}
+    if args.recheck_parity:
+        report['original_colab_parity_disagreements']=len(original_parity['parity_disagreements'])
+        report['local_parity_report_sha256']=hashlib.sha256(parity_report.read_bytes()).hexdigest()
+        report['parity_verified_locally_after_nms_correction']=True
     if args.apply:
         destination=ROOT/'models/jeruk11n.onnx'
         if destination.exists():

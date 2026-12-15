@@ -50,7 +50,7 @@ class OnnxRunner:
         boxes[:, 2:] += boxes[:, :2]
         boxes[:, [0, 2]] = (boxes[:, [0, 2]] - left) / ratio
         boxes[:, [1, 3]] = (boxes[:, [1, 3]] - top) / ratio
-        # Class-aware greedy NMS, same 0.7 overlap threshold as the baseline runtime.
+        # Class-aware greedy NMS, matching Ultralytics' 0.5 prediction default.
         order = np.argsort(-scores, kind='stable')
         keep = []
         while len(order) and len(keep) < 300:
@@ -62,7 +62,7 @@ class OnnxRunner:
                                       np.maximum(boxes[current, :2], boxes[rest, :2])).prod(axis=1)
             area = np.maximum(0, boxes[:, 2:] - boxes[:, :2]).prod(axis=1)
             iou = intersection / np.maximum(area[current] + area[rest] - intersection, 1e-7)
-            order = rest[(classes[rest] != classes[current]) | (iou <= .7)]
+            order = rest[(classes[rest] != classes[current]) | (iou <= .5)]
         boxes[:, [0, 2]] = boxes[:, [0, 2]].clip(0, width)
         boxes[:, [1, 3]] = boxes[:, [1, 3]].clip(0, height)
         return [{'class_id': int(classes[i]), 'confidence': float(scores[i]),

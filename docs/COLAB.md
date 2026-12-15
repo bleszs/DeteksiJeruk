@@ -1,6 +1,6 @@
 # Menjalankan training Google Colab
 
-Status 15 Desember 2026: pengguna mengonfirmasi sel instalasi berhasil dan nama GPU muncul setelah perbaikan ONNX untuk Python 3.13. Training, evaluasi dan ekspor belum dinyatakan selesai. Model aplikasi cloud saat ini masih hasil training laptop.
+Status 15 Desember 2026: ZIP hasil run Colab pengguna telah diterima dan diverifikasi. Pemeriksaan asli menunjukkan satu perbedaan karena batas NMS ONNX 0,7 saat prediksi PyTorch 0,5. Setelah kode diperbaiki, pemeriksaan ulang lokal 94/94 gambar lulus. Model aplikasi cloud saat ini masih hasil training laptop sambil menunggu pembandingan pada jeruk fisik; pada keputusan gambar sumber yang sama, baseline laptop 93/94 dan model Colab 87/94.
 
 ## Sesudah nama GPU muncul
 
@@ -59,3 +59,5 @@ Jangan membuat ulang ZIP input ketika memakai notebook yang sudah terbuka: noteb
 - Sesi terputus atau runtime direset: berkas di `/content` dapat hilang. Periksa hasil yang sudah tersimpan di Drive/laptop sebelum memutuskan training ulang. Jangan melaporkan hasil dari run yang tidak tersimpan.
 
 Panduan deployment ada di [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md); status publik dan batas bukti di [CLOUD_STATUS.md](CLOUD_STATUS.md).
+
+Untuk audit ZIP hasil yang sudah diunduh, jalankan `python scripts/import_colab_output.py --zip PATH_ZIP --recheck-parity` dari lingkungan proyek yang mempunyai Ultralytics dan ONNX Runtime. Pemeriksaan ulang membuat laporan baru dari model dan 94 gambar lokal; laporan asli di ZIP tetap disimpan. Tidak perlu mengulang training hanya karena bug NMS pemeriksa lama.

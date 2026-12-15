@@ -1,6 +1,6 @@
 # PRD: JerukDeteksi
 
-Versi: 0.6. Tanggal: 15 Desember 2026. Target terbaru diotorisasi pengguna: training Google Colab, YOLO11n ONNX pada Railway (menggantikan Render sesuai D011), ledger/Storage Supabase dan dashboard Vercel, tetap memakai Blynk. Deployment publik sudah diuji; model aktif berasal dari baseline laptop. Pengguna mengonfirmasi instalasi Colab berhasil dan GPU terdeteksi setelah perbaikan paket Python 3.13; training/evaluasi Colab belum terverifikasi. Mode lokal tetap cadangan. Lihat `docs/CLOUD_STATUS.md` dan `docs/COLAB.md`.
+Versi: 0.6. Tanggal: 15 Desember 2026. Target terbaru diotorisasi pengguna: training Google Colab, YOLO11n ONNX pada Railway (menggantikan Render sesuai D011), ledger/Storage Supabase dan dashboard Vercel, tetap memakai Blynk. Deployment publik sudah diuji; model aktif berasal dari baseline laptop. ZIP training/evaluasi Colab telah diterima dan diverifikasi secara lokal setelah koreksi NMS; model produksi tetap baseline laptop sambil menunggu uji jeruk fisik. Mode lokal tetap cadangan. Lihat `docs/CLOUD_STATUS.md` dan `docs/COLAB.md`.
 
 ## 1. Masalah dan hasil yang dituju
 

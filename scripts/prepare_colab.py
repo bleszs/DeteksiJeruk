@@ -79,6 +79,10 @@ if __name__ == '__main__':
                 assert (info.external_attr>>16)&0o170000 != 0o120000
             z.extractall(work)
         os.chdir(work);sys.path.insert(0,str(work))
+        onnx_runner=work/'app/onnx_detector.py'
+        runner_source=onnx_runner.read_text()
+        assert 'iou <= .7' in runner_source or 'iou <= .5' in runner_source
+        onnx_runner.write_text(runner_source.replace('iou <= .7','iou <= .5'))
         dataset=work/'dataset'
         audit=json.loads((dataset/'audit.json').read_text())
         assert audit['training_allowed'] and audit['visual_review']=='passed'
