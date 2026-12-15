@@ -1,5 +1,11 @@
 # Keputusan dan asumsi
 
+## D011: Railway sebagai pengganti backend Render
+
+Pengguna menanyakan Railway setelah API Render menolak pembuatan service Free dengan HTTP 402 dan permintaan informasi pembayaran. Jalur Railway disiapkan dengan Dockerfile Python/ONNX eksplisit; Colab, Supabase, Vercel dan Blynk tidak berubah. Ketentuan Railway Free yang diperiksa 15 Desember: tanpa kartu, kredit penggunaan bulanan dan batas 0,5 GB RAM per service; layanan dapat tidur dan berhenti saat kredit habis. Tidak memilih Hobby/Pro atau membeli kapasitas.
+
+Dockerfile dipakai agar package.json frontend tidak menyebabkan backend terdeteksi sebagai Node. Config-as-Code railway.json/toml tidak dijadikan ketergantungan baru karena dokumentasi Railway saat pemeriksaan menyatakan fitur itu deprecated. Pengaturan deployment dilakukan melalui Dockerfile dan setting service/API. Status publikasi tetap berdasarkan hasil nyata, bukan keberadaan Dockerfile.
+
 ## D010: Migrasi cloud yang diminta pengguna, 15 Desember 2026
 
 Pengguna secara eksplisit meminta training Google Colab serta aplikasi Render, Supabase, Vercel dan ONNX. Keputusan ini menggantikan lokasi eksekusi awal pada D002/D003 untuk deployment utama: browser HP/Vercel -> API Render/ONNX -> PostgreSQL Supabase -> Blynk. SQLite dan PyTorch lokal tetap cadangan serta referensi pembanding. Model/ID kelas tidak berubah.

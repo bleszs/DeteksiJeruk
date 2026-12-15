@@ -29,6 +29,8 @@ HP memerlukan internet; laptop tidak menjadi server pada deployment ini. Mode lo
 7. Unduh `jeruk-colab-output.zip` dan simpan notebook dengan outputnya ke Drive sebelum sesi Colab berakhir.
 8. Ekstrak hasil ke folder eksperimen baru. Setelah evaluasi/parity lulus, gunakan **pasangan** `models/jeruk11n.onnx` dan `models/jeruk11n.json` dari run tersebut untuk mengganti deployment.
 
+Pemeriksaan hasil otomatis tersedia: `python scripts/import_colab_output.py --zip PATH_HASIL_COLAB.zip`. Default hanya memeriksa/staging hash, asal training, kelas, evaluasi dan parity. Opsi `--apply` mengarsipkan model deployment sebelumnya sebelum mengganti pasangan ONNX/JSON. Deployment hosting tetap perlu diperbarui dan diuji kembali setelah model diganti.
+
 Model ONNX yang disiapkan saat migrasi berasal dari run laptop yang sudah ada. Model itu dipakai untuk memeriksa kode deployment sembari menunggu training Colab yang benar-benar dijalankan. Notebook belum memiliki output training palsu. Test sumber tidak menggantikan uji 30 buah fisik.
 
 ## 2. Konfigurasi privat

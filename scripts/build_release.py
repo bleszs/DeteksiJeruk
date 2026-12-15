@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parent.parent
 if __name__=='__main__':
     files=[]
     root_names=['README.md','AGENTS.md','PRD.md','PRODUCT.md','DESIGN.md','.gitignore','.vercelignore',
-                '.env.example','.env.cloud.example','vercel.json','render.yaml','package.json','package-lock.json',
+                '.env.example','.env.cloud.example','vercel.json','render.yaml','Dockerfile','.dockerignore','package.json','package-lock.json',
                 'requirements.cloud.txt','requirements.cloud.lock.txt','requirements.in','requirements.lock.txt',
                 'requirements.training.lock.txt','run.py','Mulai.ps1','pytest.ini']
     files += [ROOT/name for name in root_names if (ROOT/name).is_file()]
