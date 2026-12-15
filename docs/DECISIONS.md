@@ -1,5 +1,11 @@
 # Keputusan dan asumsi
 
+## D013: Rombak antarmuka operator untuk laptop dan HP
+
+Pengguna meminta desain web dirombak total dengan rujukan [UI/UX Pro Max](https://uupm.cc/) dan secara eksplisit tidak ingin memakai skill `impeccable`. Struktur lama dengan sidebar gelap dan teks kecil diganti oleh header navigasi pada laptop, navigasi bawah pada HP, urutan tiga tindakan yang jelas, kamera sebagai fokus, hasil di sebelahnya pada layar lebar, dan tombol catat yang menonjol setelah hasil tersedia. Kalibrasi tetap opsional melalui panel disclosure. Kode API, model, ledger, dan Blynk tidak berubah. Desain rinci dan bukti viewport dicatat pada `DESIGN.md`.
+
+Rujukan tersebut dipakai sebagai panduan prinsip desain, bukan menyalin tampilan situs. Pengujian browser pada viewport belum membuktikan ergonomi atau kamera HP fisik; itu tetap pekerjaan uji lapangan.
+
 ## D012: Web operator dan Blynk pemantauan dipertahankan
 
 Pengguna memilih mempertahankan keduanya. Web Vercel dipakai untuk kamera HP, deteksi YOLO, kalibrasi, pencatatan, riwayat dan CSV. Blynk menampilkan ringkasan kategori, counter, ID/waktu terakhir, validitas ukur dan simulasi. Blynk tidak menerima frame kamera atau menjalankan YOLO. Satu hasil disimpan dahulu di PostgreSQL, lalu snapshot dikirim ke Blynk tanpa menambah hitungan kedua. Widget Blynk tidak perlu menduplikasi seluruh fitur web.

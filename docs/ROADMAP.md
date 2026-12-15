@@ -2,6 +2,14 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Rombak antarmuka operator (D013)
+
+- [x] Ganti sidebar lama dengan navigasi horizontal laptop dan navigasi bawah HP; susun layar sesuai urutan kamera → hasil → catat, dengan ringkasan setelah area kerja.
+- [x] Perbarui hierarki teks, tombol, status kosong, warna, tautan pemantauan Blynk, dan dokumentasi desain dari prinsip uupm.cc tanpa skill `impeccable`.
+- [x] Uji build dan browser lokal pada 320/390/768/1440 px: tidak ada overflow atau error JavaScript pada keadaan awal dan sesi uji sintetis.
+- [x] Publikasikan ulang Vercel: deployment READY pada domain produksi. Uji browser publik desktop/mobile lulus login, navigasi, riwayat dan status Blynk; tidak ada event sortir baru.
+- [ ] Uji kegunaan dan kamera pada HP Android fisik bersama operator; screenshot viewport Chromium hanya pemeriksaan tata letak.
+
 ## Audit alur web dan Blynk
 
 - [x] Pengguna memutuskan mempertahankan keduanya: web Vercel untuk operasi kamera/YOLO/kalibrasi/riwayat, Blynk untuk ringkasan pemantauan (D012).

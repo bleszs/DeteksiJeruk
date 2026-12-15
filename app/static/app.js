@@ -94,7 +94,7 @@ async function initialize(){
 }
 $('pair-form').addEventListener('submit',async event=>{
   event.preventDefault();const button=event.submitter;button.disabled=true;
-  try{await api(state.cloudMode?'/api/login':'/api/pair',jsonBody(state.cloudMode?{access_code:$('pair-code').value}:{code:$('pair-code').value}));$('pair-code').value='';state.paired=true;updateControls();$('pairing-panel').hidden=true;message('Perangkat terhubung. Aktifkan kamera atau pilih foto.',true);await refresh();}
+  try{await api(state.cloudMode?'/api/login':'/api/pair',jsonBody(state.cloudMode?{access_code:$('pair-code').value}:{code:$('pair-code').value}));$('pair-code').value='';state.paired=true;updateControls();$('pairing-panel').hidden=true;const confirmation=state.cloudMode?'Berhasil masuk. Aktifkan kamera atau pilih foto.':'Perangkat terhubung. Aktifkan kamera atau pilih foto.';message(confirmation,true);setTimeout(()=>{const box=$('global-message');if(box.textContent===confirmation)box.hidden=true;},4500);await refresh();}
   catch(error){message(error.message);}finally{button.disabled=false;updateControls();}
 });
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
