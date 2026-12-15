@@ -14,8 +14,12 @@ Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberi
 - [x] Dashboard/proxy Vercel dan konfigurasi Render disiapkan; 25 test Python dan 2 test Node lulus.
 - [x] Login/dashboard cloud 1440/390 px diperiksa pada preview lokal memakai backend ONNX dan database Supabase nyata.
 - [ ] Terima hasil training/evaluasi Colab dan verifikasi sebelum mengganti model deployment.
-- [ ] Publikasikan paket bersih ke repo GitHub yang diberikan pengguna.
-- [ ] Deploy Render/Vercel memakai akun pengguna; uji URL dan restart sebenarnya.
+- [x] Publikasikan paket bersih ke repo GitHub bleszs/DeteksiJeruk.
+- [x] Render API Free ditolak HTTP 402; Railway dipilih pengguna sebagai alternatif.
+- [x] Railway SUCCESS + Vercel READY; uji health/login/riwayat/CSV/inferensi publik tanpa server lokal.
+- [x] Perbaiki instalasi Colab Python 3.13: ONNX 1.19.1; pengguna mengonfirmasi instalasi berhasil dan GPU terdeteksi.
+- [ ] Verifikasi hasil training/evaluasi/ekspor dari run Colab nyata.
+- [ ] Uji restart deployment serta RAM hosting dan latensi berulang.
 - [ ] Uji kamera Android, ukuran dan rangkaian buah sesuai tugas.
 
 Rincian: [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md), [CLOUD_STATUS.md](CLOUD_STATUS.md). Milestone laptop di bawah adalah baseline/cadangan, bukan target deployment utama yang terbaru.
@@ -74,4 +78,4 @@ Kurasi meninjau contact sheet dan grup ambigu, bukan audit ahli setiap buah. Ide
 
 ## Prioritas berikutnya
 
-Selesaikan publikasi Render/Vercel serta hasil Colab, kemudian buktikan kamera Android dan kalibrasi pada domain cloud. Versi laptop/SQLite tetap cadangan. Tidak ada catatan percobaan yang ditambahkan ke ledger produksi selama migrasi; satu catatan lama dipertahankan. Lanjutkan 9 uji warna, 9 uji ukuran, 15 buah integrasi dan 30 buah evaluasi. Bukti rinci ada di [CLOUD_STATUS.md](CLOUD_STATUS.md).
+Publikasi Railway/Vercel sudah diuji. Instalasi Colab dan GPU dikonfirmasi berhasil oleh pengguna setelah ONNX diperbarui untuk Python 3.13; tunggu hasil run untuk verifikasi model. ZIP input tidak dibuat ulang agar hash pada notebook yang sedang dijalankan tetap cocok. Panduan lanjutan ada di [COLAB.md](COLAB.md). Berikutnya buktikan kamera Android dan kalibrasi pada domain cloud. Versi laptop/SQLite tetap cadangan. Tidak ada catatan percobaan yang ditambahkan ke ledger produksi selama migrasi; satu catatan lama dipertahankan. Lanjutkan 9 uji warna, 9 uji ukuran, 15 buah integrasi dan 30 buah evaluasi. Bukti rinci ada di [CLOUD_STATUS.md](CLOUD_STATUS.md).

@@ -14,7 +14,8 @@ if __name__=='__main__':
     args=parser.parse_args()
     config=dotenv_values('.env.cloud')
     if not config.get('VERCEL_TOKEN'):raise SystemExit('Isi VERCEL_TOKEN pada .env.cloud; jangan kirim ke chat.')
-    private=[value for value in config.values() if value and len(value)>10]
+    private=[value for key,value in config.items() if value and len(value)>10
+             and any(term in key for term in ['TOKEN','API_KEY','SECRET','ACCESS_CODE','DATABASE_URL','SERVICE_ROLE_KEY'])]
     def check(response,allowed=(200,201)):
         if response.status_code in allowed:return response.json()
         try:message=json.dumps(response.json())

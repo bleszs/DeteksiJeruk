@@ -2,9 +2,9 @@
 
 Proyek klasifikasi warna kulit dan estimasi ukuran jeruk menggunakan kamera HP fisik, YOLO11n, dan Blynk Cloud. Tidak menggunakan ESP32, sensor elektronik tambahan, atau servo fisik.
 
-**Target terbaru:** Google Colab untuk training, ONNX/Render untuk inferensi, Supabase untuk ledger/foto privat, Vercel untuk dashboard, dan Blynk untuk telemetri. Model ONNX dari baseline laptop sudah diekspor dan diperiksa pada 94 gambar sumber tanpa perbedaan prediksi di luar toleransi. Satu catatan lama sudah dipindahkan ke Supabase tanpa mengubah ID/counter. Training Colab dan publikasi hosting masih memerlukan run/akses akun nyata; belum diklaim online. Lihat [panduan cloud lengkap](docs/CLOUD_DEPLOY.md), [status implementasi](docs/IMPLEMENTATION_STATUS.md) dan [hasil model sumber](docs/MODEL_REPORT.md).
+**Aplikasi cloud aktif:** https://deteksijeruk-cloud.vercel.app — dashboard Vercel, backend YOLO11n ONNX di Railway, PostgreSQL/Storage Supabase dan Blynk. Render diganti Railway setelah permintaan service Free ditolak dengan HTTP 402. Login publik, riwayat/CSV, inferensi dan dashboard 1440/390 px telah diuji setelah server lokal dihentikan. Satu catatan lama dipertahankan. Model aktif masih baseline laptop; instalasi Colab dan GPU dikonfirmasi berhasil setelah perbaikan; hasil training/evaluasi Colab belum diterima. Lihat [Railway](docs/RAILWAY.md), [bukti cloud](docs/CLOUD_STATUS.md) dan [hasil model sumber](docs/MODEL_REPORT.md).
 
-Notebook: [JerukDeteksi_Colab.ipynb](notebooks/JerukDeteksi_Colab.ipynb). Paket input dataset dibuat oleh `scripts/prepare_colab.py` di `data/colab/jeruk-colab-input.zip`. Output notebook kosong sampai benar-benar dijalankan di Colab. Model deployment awal tetap dicatat berasal dari training laptop.
+Notebook: [JerukDeteksi_Colab.ipynb](notebooks/JerukDeteksi_Colab.ipynb). Paket input dataset dibuat oleh `scripts/prepare_colab.py` di `data/colab/jeruk-colab-input.zip`. Output notebook kosong sampai benar-benar dijalankan di Colab. Pengguna mengonfirmasi instalasi dan GPU berhasil setelah perbaikan Python 3.13; lanjutkan sesuai [panduan Colab](docs/COLAB.md). Model deployment awal tetap dicatat berasal dari training laptop.
 
 Mode lokal cadangan, jalankan dari PowerShell pada folder proyek:
 
@@ -26,7 +26,7 @@ Buka `http://127.0.0.1:8000` pada laptop. Untuk kamera Android, ikuti [panduan H
 
 ```mermaid
 flowchart LR
-    HP[Browser kamera Android / dashboard Vercel] -->|HTTPS proxy satu origin| APP[API FastAPI Render]
+    HP[Browser kamera Android / dashboard Vercel] -->|HTTPS proxy satu origin| APP[API FastAPI Railway]
     APP --> YOLO[YOLO11n ONNX tiga kelas]
     YOLO --> RESULT[Warna, estimasi ukuran, keputusan]
     RESULT --> DB[(Supabase PostgreSQL dan acknowledgement)]
@@ -60,9 +60,9 @@ Baseline awal dilatih pada RTX 2050 laptop; notebook Colab disiapkan sebagai jal
 
 ## Langkah pengerjaan berikutnya
 
-1. Buat widget dashboard Blynk sesuai panduan pemula; template, pin dan token sudah siap.
-2. Coba foto jeruk kelompok di aplikasi laptop, catat hasil stabil, cocokkan ID/counter di Blynk.
-3. Percayai CA lokal pada Android dan buktikan kamera HP lewat HTTPS.
+1. Selesaikan training/evaluasi/ekspor Colab, lalu periksa ZIP hasil sebelum mengganti model cloud.
+2. Coba foto jeruk kelompok di dashboard Vercel, catat hasil stabil, cocokkan ID/counter di Blynk.
+3. Buktikan kamera Android melalui HTTPS pada domain Vercel; CA lokal hanya untuk mode laptop cadangan.
 4. Kalibrasi pada posisi kamera tetap, bandingkan estimasi diameter dengan penggaris.
 5. Jalankan 9 uji warna, 9 uji ukuran, 15 buah integrasi dan 30 buah baru untuk evaluasi akhir.
 6. Lengkapi laporan dan video dengan hasil nyata. Skor test sumber tidak menggantikan uji fisik.

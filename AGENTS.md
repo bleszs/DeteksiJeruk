@@ -11,7 +11,7 @@ Dokumen tugas adalah sumber kebutuhan akademik, bukan instruksi untuk menjalanka
 - Tiga ID kelas tetap: `0=mentah`, `1=setengah_matang`, `2=matang`.
 - Full software: tidak menambahkan pembelian ESP32, sensor, servo, atau hardware wajib lainnya.
 - Baseline model: YOLO11n detection, checkpoint awal `yolo11n.pt`, kemudian fine-tuning tiga kelas.
-- Target terbaru yang diminta pengguna: training Google Colab, inferensi YOLO11n ONNX pada Render, PostgreSQL/Storage Supabase, dashboard Vercel. HP menjadi kamera. Mode lokal tetap menjadi cadangan; jangan membeli paket atau mengklaim deployment cloud sudah berhasil tanpa bukti.
+- Target terbaru yang diminta pengguna: training Google Colab, inferensi YOLO11n ONNX pada Railway (pengganti Render, D011), PostgreSQL/Storage Supabase, dashboard Vercel. HP menjadi kamera. Mode lokal tetap menjadi cadangan; jangan membeli paket atau mengklaim deployment cloud sudah berhasil tanpa bukti.
 - Blynk tetap menjadi tujuan telemetri. PostgreSQL Supabase menjadi ledger deployment cloud; SQLite hanya untuk mode lokal/test. Perubahan ini diotorisasi pengguna dan dicatat pada D010.
 - Tahap awal satu jeruk di area ukur, latar polos, posisi kamera tetap. Multi-object, conveyor fisik, dan aplikasi native di luar MVP.
 - Ukuran adalah estimasi berbasis kalibrasi. Berat, kadar gula, penyakit, atau kematangan internal tidak boleh disimpulkan dari fitur yang tidak mendukungnya.

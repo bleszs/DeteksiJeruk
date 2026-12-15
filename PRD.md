@@ -1,6 +1,6 @@
 # PRD: JerukDeteksi
 
-Versi: 0.6. Tanggal: 15 Desember 2026. Target terbaru diotorisasi pengguna: training Google Colab, YOLO11n ONNX pada Render, ledger/Storage Supabase dan dashboard Vercel, tetap memakai Blynk. Migrasi kode dan verifikasi sedang dikerjakan; deployment publik serta training Colab belum diklaim selesai. Mode lokal tetap cadangan. Lihat `docs/CLOUD_DEPLOY.md` dan `docs/IMPLEMENTATION_STATUS.md`.
+Versi: 0.6. Tanggal: 15 Desember 2026. Target terbaru diotorisasi pengguna: training Google Colab, YOLO11n ONNX pada Railway (menggantikan Render sesuai D011), ledger/Storage Supabase dan dashboard Vercel, tetap memakai Blynk. Deployment publik sudah diuji; model aktif berasal dari baseline laptop. Pengguna mengonfirmasi instalasi Colab berhasil dan GPU terdeteksi setelah perbaikan paket Python 3.13; training/evaluasi Colab belum terverifikasi. Mode lokal tetap cadangan. Lihat `docs/CLOUD_STATUS.md` dan `docs/COLAB.md`.
 
 ## 1. Masalah dan hasil yang dituju
 
@@ -40,7 +40,7 @@ Tidak perlu meminta ulang persetujuan memakai YOLO. Jangan memperluas pernyataan
 
 ## 4. Pengguna dan alur demo
 
-Operator membuka dashboard Vercel di HP, masuk dengan kode akses kelompok, mengaktifkan kamera belakang, lalu melakukan kalibrasi. Frame dikirim melalui proxy Vercel ke Render untuk inferensi ONNX. Satu jeruk diletakkan pada area ukur. Setelah stabil, satu hasil disimpan di PostgreSQL Supabase, counter berubah dan wadah simulasi tampil. Operator mengangkat jeruk sebelum pengukuran berikutnya. Mode lokal cadangan masih menggunakan pairing laptop dan SQLite.
+Operator membuka dashboard Vercel di HP, masuk dengan kode akses kelompok, mengaktifkan kamera belakang, lalu melakukan kalibrasi. Frame dikirim melalui proxy Vercel ke Railway untuk inferensi ONNX. Satu jeruk diletakkan pada area ukur. Setelah stabil, satu hasil disimpan di PostgreSQL Supabase, counter berubah dan wadah simulasi tampil. Operator mengangkat jeruk sebelum pengukuran berikutnya. Mode lokal cadangan masih menggunakan pairing laptop dan SQLite.
 
 Laptop menampilkan riwayat dan Blynk menampilkan telemetri cloud. Hasil manual dan mode pengumpulan dataset tersedia pada tahap awal; demo akhir mengutamakan pencatatan otomatis yang mencegah hitung ganda.
 
@@ -73,10 +73,10 @@ Ukuran tidak mengubah kelas warna. Contoh: `matang` + `kecil` menuju wadah matan
 ## 7. Kualitas dan biaya
 
 - Tidak membutuhkan pembelian hardware atau langganan berbayar untuk rancangan MVP.
-- Target deployment memakai CPU Render dengan ONNX Runtime; RAM, latensi dan kapasitas layanan gratis harus diukur, bukan dijanjikan. Training Colab memakai GPU bila tersedia.
+- Target deployment memakai CPU Railway dengan ONNX Runtime; RAM, latensi dan kapasitas layanan gratis harus diukur, bukan dijanjikan. Training Colab memakai GPU bila tersedia.
 - Target kerja awal akurasi klasifikasi minimal 85% pada uji terpisah. Ini target internal, bukan syarat nilai dosen atau hasil yang sudah diperoleh.
 - Target kerja awal MAE diameter maksimal 0,5 cm pada setup tetap. Ini target eksperimen, harus direvisi jujur bila tidak tercapai.
-- Privasi: frame kamera dikirim ke Render untuk inferensi; penyimpanan foto hanya atas aksi koleksi operator pada bucket privat. Blynk menerima telemetri, bukan frame.
+- Privasi: frame kamera dikirim ke Railway untuk inferensi; penyimpanan foto hanya atas aksi koleksi operator pada bucket privat. Blynk menerima telemetri, bukan frame.
 - Paket gratis Blynk memiliki batas pesan/fitur/retensi. Arsip lokal dan CSV tetap diperlukan.
 
 ## 8. Batas lingkup

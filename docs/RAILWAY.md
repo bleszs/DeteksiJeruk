@@ -16,19 +16,21 @@ Repository memiliki **Dockerfile** Python/ONNX. Railway mendeteksinya otomatis; 
 
 1. Gunakan root repository dan branch main.
 2. Pada Variables / Raw Editor, isi variabel runtime dari `.env.render` lokal (nama berkas historis; isinya juga cocok untuk Railway). Jangan unggah berkas ini ke GitHub atau chat.
-3. `JERUK_PUBLIC_ORIGINS=https://deteksijeruk-cloud.vercel.app`.
+3. `JERUK_PUBLIC_ORIGINS=https://deteksijeruk-cloud.vercel.app` dan `PORT=8000`.
 4. Untuk Docker container, `JERUK_MODEL_PATH=/app/models/jeruk11n.onnx`; path relatif models/jeruk11n.onnx juga bekerja dari WORKDIR /app.
 5. Dockerfile sudah menentukan start command. Jika dashboard meminta custom start command, gunakan:
 
 ```sh
-python -m uvicorn app.asgi:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log --no-proxy-headers
+python -m uvicorn app.asgi:app --host 0.0.0.0 --port 8000 --workers 1 --no-access-log --no-proxy-headers
 ```
 
-Tidak perlu database atau volume Railway; data tetap PostgreSQL/Storage Supabase. Port mengikuti variabel `PORT` dari Railway. Satu replica dan satu worker digunakan untuk satu stasiun sortir.
+Pada custom start command Docker, variabel shell seperti `$PORT` tidak otomatis diekspansi. Gunakan angka 8000 seperti di atas, atau biarkan Dockerfile menjalankan CMD bawaan yang memakai shell. Domain publik dan healthcheck harus menargetkan port yang sama. Tidak perlu database atau volume Railway; data tetap PostgreSQL/Storage Supabase. Satu replica dan satu worker digunakan untuk satu stasiun sortir.
 
 ## URL dan Vercel
 
-Setelah build berhasil, buka service Settings → Networking → Generate Domain. Simpan URL HTTPS Railway pada `JERUK_BACKEND_URL` di konfigurasi privat dan environment Vercel. Jalankan deployment Vercel, lalu periksa login, model ONNX, counter PostgreSQL dan Blynk. URL Railway tidak dimasukkan ke JavaScript sebagai tempat menaruh credential; proxy server tetap dipakai.
+Setelah build berhasil, buka service Settings → Networking → Generate Domain, target port 8000. Simpan URL HTTPS Railway pada `JERUK_BACKEND_URL` di konfigurasi privat dan environment Vercel. Jalankan deployment Vercel, lalu periksa login, model ONNX, counter PostgreSQL dan Blynk. URL Railway tidak dimasukkan ke JavaScript sebagai tempat menaruh credential; proxy server tetap dipakai.
+
+Deployment yang benar-benar diuji 15 Desember: backend `https://jerukdeteksi-api-production.up.railway.app`, dashboard `https://deteksijeruk-cloud.vercel.app`. CLI login telah diperbarui oleh pemilik akun; service terhubung ke repo bleszs/DeteksiJeruk dan satu replica. Healthcheck, login publik, cookie, riwayat/CSV dan ONNX telah diperiksa tanpa proses server lokal. Lihat [CLOUD_STATUS.md](CLOUD_STATUS.md).
 
 Untuk akses CLI oleh agen, pengguna perlu menyelesaikan `railway login` pada akun yang sama. Sesi CLI lama di mesin ini terukur kedaluwarsa. Login browser/GitHub tetap membutuhkan tindakan pemilik akun.
 

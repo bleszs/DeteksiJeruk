@@ -1,6 +1,6 @@
 # Migrasi Colab, ONNX, Supabase, Render dan Vercel
 
-Status: paket sedang disiapkan dan diuji. Akun tersedia menurut pengguna. Jangan menyebut aplikasi sudah online sebelum URL deployment benar-benar diuji. Hasil training laptop tidak diganti namanya menjadi training Colab.
+Status terbaru: dashboard Vercel dan backend Railway/Supabase sudah diuji pada URL publik. Railway menggantikan Render setelah permintaan service Free Render ditolak HTTP 402. Langkah Render di bawah menjadi referensi alternatif; deployment aktif mengikuti [RAILWAY.md](RAILWAY.md). Pengguna mengonfirmasi instalasi Colab dan GPU berhasil setelah perbaikan Python 3.13; ikuti [COLAB.md](COLAB.md) untuk training sampai unduh hasil. Hasil training laptop tidak diganti namanya menjadi training Colab. Bukti lengkap: [CLOUD_STATUS.md](CLOUD_STATUS.md).
 
 ## Apa yang dijalankan di mana
 

@@ -47,7 +47,13 @@ if __name__ == '__main__':
         Simpan notebook hasil run dan paket output ke Drive sebelum sesi berakhir.
     '''),cell('code', '''
         import sys, subprocess
-        subprocess.check_call([sys.executable,'-m','pip','install','ultralytics==8.4.238','onnx==1.17.0','onnxruntime==1.32.0','python-dotenv==1.2.4'])
+        print('Python aktual:',sys.version.split()[0])
+        packages=['ultralytics==8.4.238','onnx==1.19.1','onnxruntime==1.32.0','python-dotenv==1.2.4']
+        result=subprocess.run([sys.executable,'-m','pip','install','--only-binary=onnx,onnxruntime',*packages],
+                              text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        print(result.stdout)
+        if result.returncode:
+            raise RuntimeError('Instalasi gagal. Salin baris ERROR dari log pip di atas, bukan hanya traceback ini.')
         import torch
         assert torch.cuda.is_available(), 'GPU belum aktif/tersedia. Ubah Runtime ke GPU; jangan membeli paket otomatis.'
         print('GPU aktual:', torch.cuda.get_device_name(0))
