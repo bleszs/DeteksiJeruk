@@ -24,7 +24,7 @@ Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberi
 - [x] Pengguna memutuskan mempertahankan keduanya: web Vercel untuk operasi kamera/YOLO/kalibrasi/riwayat, Blynk untuk ringkasan pemantauan (D012).
 - [x] Satu hasil lama sudah tercatat di ledger dan nilai Blynk cocok; dashboard cloud publik dan inferensi ONNX dasar berfungsi.
 - [ ] Periksa langsung susunan widget device Blynk yang final dan bandingkan nilai/ID/waktu dari hasil buah baru pada web dan Blynk.
-- [ ] Buktikan kamera Android fisik, izin kamera dan penghentian track melalui HTTPS domain Vercel.
+- [ ] Uji penghentian track kamera Android dan analisis satu jeruk fisik setelah pratinjau HTTPS berhasil.
 - [ ] Kalibrasi ukuran dengan acuan dan penggaris pada setup kamera tetap; nilai diameter tanpa kalibrasi tetap kosong.
 - [ ] Uji 15 buah berurutan, putus koneksi/pulih dan 30 buah baru; hasil sumber 94 gambar tidak mengganti bukti fisik.
 - [x] Koreksi NMS ONNX dari 0,7 menjadi 0,5 sesuai default Ultralytics. Perbandingan ulang model Colab 94/94 dan baseline laptop 94/94 lulus; laporan asli satu perbedaan tetap disimpan.

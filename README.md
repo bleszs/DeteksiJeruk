@@ -63,7 +63,7 @@ Baseline awal dilatih pada RTX 2050 laptop; notebook Colab disiapkan sebagai jal
 
 1. Selesaikan training/evaluasi/ekspor Colab, lalu periksa ZIP hasil sebelum mengganti model cloud.
 2. Coba foto jeruk kelompok di dashboard Vercel, catat hasil stabil, cocokkan ID/counter di Blynk.
-3. Buktikan kamera Android melalui HTTPS pada domain Vercel; CA lokal hanya untuk mode laptop cadangan.
+3. Pratinjau kamera Android sudah dikonfirmasi pengguna pada domain Vercel. Uji penghentian kamera, analisis buah fisik, dan kalibrasi cm; CA lokal hanya untuk mode laptop cadangan.
 4. Kalibrasi pada posisi kamera tetap, bandingkan estimasi diameter dengan penggaris.
 5. Jalankan 9 uji warna, 9 uji ukuran, 15 buah integrasi dan 30 buah baru untuk evaluasi akhir.
 6. Lengkapi laporan dan video dengan hasil nyata. Skor test sumber tidak menggantikan uji fisik.

@@ -24,7 +24,7 @@ Dashboard utama: **https://deteksijeruk-cloud.vercel.app**. Backend: **https://j
 
 Perbaikan selama migrasi: connection pool PostgreSQL, operasi database worker Blynk dipindah dari event loop, status memakai acknowledgement persisten, input login cloud memakai batas panjang yang benar, refresh dashboard tidak bertumpuk, dan salinan panduan UI menyesuaikan mode cloud.
 
-Rombak UI 15 Desember (D013): dashboard Vercel memakai navigasi atas di laptop, navigasi bawah di HP, alur kamera → hasil → catat, dan tautan Blynk di header. Build lokal lulus; browser pada 320/390/768/1440 px tidak overflow/error JS. Deployment Vercel terbaru `dpl_BYgv6Mz9nibcs6MtExGf6wiS1s8s` READY pada domain produksi. Uji browser publik 1440/390 px lulus login, navigasi, riwayat dan status Blynk tanpa menambah event. Kamera Android fisik dan kegunaan oleh operator belum diuji.
+Rombak UI 15 Desember (D013): dashboard Vercel memakai navigasi atas di laptop, navigasi bawah di HP, alur kamera → hasil → catat, dan tautan Blynk di header. Build lokal lulus; browser pada 320/390/768/1440 px tidak overflow/error JS. Deployment Vercel `dpl_BYgv6Mz9nibcs6MtExGf6wiS1s8s` READY pada domain produksi. Uji browser publik 1440/390 px lulus login, navigasi, riwayat dan status Blynk tanpa menambah event. Setelah perbaikan berikutnya, pengguna mengonfirmasi pratinjau kamera HP fisik dan laptop; lihat pembaruan di bawah.
 
 Bukti berkas pada mesin kerja: `data/verification/onnx-report.json`, `cloud-runtime.json`, `cloud-migration.json`, `supabase-storage.json`, `cloud-browser.json`, `public-cloud.json`, `public-inference.json`. Viewport mobile bukan bukti kamera Android fisik. Angka RAM 122,4 MiB tetap pengukuran Windows, bukan pengukuran RAM Railway.
 

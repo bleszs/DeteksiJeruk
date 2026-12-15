@@ -2,7 +2,7 @@
 
 ## Deployment cloud dan uji lapangan
 
-Deployment utama memakai Vercel/Railway/ONNX/Supabase/Blynk; keputusan D011 dan D012 menjelaskan penggantian Render dan pembagian peran web/Blynk. ONNX lulus parity 94 gambar; PostgreSQL/Storage Supabase dan dashboard publik telah diuji. Satu catatan lama dipertahankan, bukan pengukuran baru. 25 test Python dan 2 test proxy Node lulus. Hasil training/evaluasi Colab dan uji kamera Android fisik belum terverifikasi. Lihat [CLOUD_STATUS.md](CLOUD_STATUS.md) dan [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md). Bagian di bawah mencatat baseline lokal sebelumnya.
+Deployment utama memakai Vercel/Railway/ONNX/Supabase/Blynk; keputusan D011 dan D012 menjelaskan penggantian Render dan pembagian peran web/Blynk. ONNX lulus parity 94 gambar; PostgreSQL/Storage Supabase dan dashboard publik telah diuji. Satu catatan lama dipertahankan, bukan pengukuran baru. Hasil training/evaluasi Colab telah diterima dan parity diperiksa; model aktif tetap baseline laptop. Pengguna mengonfirmasi pratinjau kamera Android fisik dan laptop pada Vercel setelah perbaikan tombol. Analisis buah fisik, penghentian track di HP, dan cm terkalibrasi belum terverifikasi. Lihat [CLOUD_STATUS.md](CLOUD_STATUS.md) dan [CLOUD_DEPLOY.md](CLOUD_DEPLOY.md). Bagian di bawah mencatat baseline lokal sebelumnya.
 
 Pembaruan 15 Desember 2026. Aplikasi dan baseline model tersedia; satu hasil lokal sudah sesuai dengan Blynk. Pengujian Android dan ketelitian ukuran masih diperlukan.
 
@@ -12,7 +12,7 @@ Satu catatan yang sudah ada memuat mentah, RGB 117,9/143,5/88,3 dan diameter nul
 
 Dashboard lokal benar pada desktop 1440 dan mobile 390: mentah 1, lainnya 0, pending 0, tersinkron, riwayat satu baris; tanpa error JavaScript/overflow. Screenshot aktual ada di `data/verification/desktop-live-dashboard.png` dan `mobile-live-dashboard.png`, laporan `live-dashboard-report.json`. Pengujian upload/kamera browser dijalankan terpisah dengan database sementara dan token Blynk kosong. 23 test perilaku lulus, termasuk status cloud setelah restart tanpa pengiriman ulang.
 
-IP Wi-Fi berubah menjadi 10.159.166.159. HTTPS diverifikasi dari laptop menggunakan CA di `data/tls-20261215/ca.crt`; pemasangan CA dan kamera Android belum dibuktikan. Pengguna melaporkan widget dibuat, tetapi tampilan akun Blynk akhir tidak tersedia melalui token device. Bukti rekonsiliasi data ada di `data/verification/blynk-reconciliation.json`.
+IP Wi-Fi berubah menjadi 10.159.166.159. HTTPS lokal diverifikasi dari laptop menggunakan CA di `data/tls-20261215/ca.crt`; pemasangan CA dan kamera Android pada jalur lokal itu belum dibuktikan. Pratinjau kamera Android pada Vercel sudah dikonfirmasi terpisah. Pengguna melaporkan widget dibuat, tetapi tampilan akun Blynk akhir tidak tersedia melalui token device. Bukti rekonsiliasi data ada di `data/verification/blynk-reconciliation.json`.
 
 ## Sudah diimplementasikan
 
@@ -45,7 +45,7 @@ Bukti tersimpan pada `data/verification/browser-report.json`, `model-api.json`, 
 
 ## Belum dibuktikan
 
-Kamera Android fisik dan trust CA pada HP, ketelitian diameter terhadap penggaris, tampilan akhir widget Blynk, gangguan jaringan pada HP, 9 uji warna, 9 uji ukuran, 15 buah berurutan dan minimal 30 buah baru (10 per kelas). Pengiriman satu catatan dan kecocokan datanya sudah terbukti.
+Pratinjau kamera Android fisik pada Vercel telah dikonfirmasi pengguna. Yang belum: trust CA pada HP untuk mode lokal, penghentian track dan analisis buah fisik pada HP, ketelitian diameter terhadap penggaris, tampilan akhir widget Blynk, gangguan jaringan pada HP, 9 uji warna, 9 uji ukuran, 15 buah berurutan dan minimal 30 buah baru (10 per kelas). Pengiriman satu catatan dan kecocokan datanya sudah terbukti.
 
 Skor 98,94% berasal dari gambar sumber setelah kurasi warna jelas, bukan akurasi lapangan. Pengelompokan kemiripan tidak menjamin buah fisik yang berbeda. Browser mobile adalah viewport Chromium desktop; sumber kamera uji browser tidak menjadi bukti HP fisik.
 
