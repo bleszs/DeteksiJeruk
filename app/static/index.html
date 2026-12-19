@@ -3,143 +3,136 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#22281f">
+  <meta name="theme-color" content="#10101a">
   <meta name="description" content="Deteksi warna kulit, estimasi diameter, dan catat hasil sortir jeruk.">
-  <title>JerukDeteksi — Stasiun sortir</title>
+  <title>JerukDeteksi — Pemindaian jeruk</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Lewati ke konten</a>
-
-  <aside class="sidebar">
-    <a class="brand" href="/" aria-label="JerukDeteksi beranda">
-      <span class="brand-emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 12C8 7 3 17 8 28s20 11 25 0-1-21-13-16Z"/><path d="M20 12c0-7 6-9 12-8-1 6-5 8-12 8Z"/></svg></span>
-      <span>Jeruk<span class="brand-light">Deteksi</span></span>
-    </a>
-    <nav aria-label="Navigasi utama">
-      <button class="nav-item active" type="button" data-view="measure" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></svg><span>Pengukuran</span>
-      </button>
-      <button class="nav-item" type="button" data-view="dataset">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7m-3.5-3.5v7"/></svg><span>Koleksi foto</span>
-      </button>
-      <button class="nav-item" type="button" data-view="history">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h14v18H7M3 7h14M3 12h14M3 17h14"/></svg><span>Riwayat</span>
-      </button>
-      <button class="nav-item" type="button" data-view="guide">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v16h-7l-2 1-2-1H3Z M12 6v15"/></svg><span>Panduan</span>
-      </button>
-    </nav>
-    <div class="sidebar-note">Penyortiran virtual</div>
-  </aside>
-
-  <div class="shell">
-    <header class="topbar">
-      <span id="page-name" class="page-name">Pengukuran</span>
-      <p class="connection"><span id="server-dot" class="dot" aria-hidden="true"></span><span id="server-status" role="status">Menghubungkan…</span></p>
-      <a class="blynk-link" href="https://blynk.cloud" target="_blank" rel="noopener noreferrer" aria-label="Buka Blynk di tab baru">Blynk <span aria-hidden="true">↗</span></a>
-    </header>
-
-    <main id="main" tabindex="-1">
-      <div class="page-heading">
-        <h1 id="page-title" tabindex="-1">Stasiun sortir jeruk</h1>
-        <p id="page-subtitle">Deteksi warna dan ukur diameter, satu jeruk setiap kali.</p>
+  <header class="masthead">
+    <div class="topbar">
+      <a class="brand" href="/" aria-label="JerukDeteksi beranda">
+        <span class="brand-emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 12C8 7 3 17 8 28s20 11 25 0-1-21-13-16Z"/><path d="M20 12c0-7 6-9 12-8-1 6-5 8-12 8Z"/></svg></span>
+        <span>Jeruk<span class="brand-light">Deteksi</span></span>
+      </a>
+      <nav class="nav-bar" aria-label="Navigasi utama">
+        <button class="nav-item active" type="button" data-view="measure" aria-current="page">Pemindaian</button>
+        <button class="nav-item" type="button" data-view="history">Riwayat</button>
+        <button class="nav-item" type="button" data-view="dataset">Koleksi foto</button>
+        <button class="nav-item" type="button" data-view="guide">Panduan</button>
+      </nav>
+      <div class="top-actions">
+        <p class="connection"><span id="server-dot" class="dot" aria-hidden="true"></span><span id="server-status" role="status">Menghubungkan…</span></p>
+        <a class="blynk-link" href="https://blynk.cloud" target="_blank" rel="noopener noreferrer" aria-label="Buka Blynk di tab baru">Blynk <span aria-hidden="true">↗</span></a>
+        <button class="button secondary" id="auth-open" type="button" aria-haspopup="dialog" disabled>Masuk</button>
       </div>
+    </div>
+  </header>
 
-      <section class="pairing" id="pairing-panel" aria-labelledby="pair-heading">
-        <div>
-          <h2 id="pair-heading">Hubungkan perangkat</h2>
-          <p id="pairing-help">Masukkan kode enam digit yang tampil di laptop.</p>
-          <p id="local-code" class="local-code" hidden></p>
-        </div>
-        <form id="pair-form">
-          <label for="pair-code" class="sr-only">Kode pairing enam digit</label>
-          <input id="pair-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Kode enam digit" autocomplete="off" required>
-          <button class="button dark" type="submit">Hubungkan</button>
-        </form>
-      </section>
-      <div class="notice" id="global-message" role="status" hidden></div>
+  <dialog class="pairing panel" id="pairing-panel" aria-labelledby="pair-heading" aria-describedby="pairing-help">
+    <div class="dialog-heading">
+      <h2 id="pair-heading">Hubungkan perangkat</h2>
+      <form method="dialog"><button class="button text-button" type="submit">Tutup</button></form>
+    </div>
+    <p id="pairing-help">Masukkan kode enam digit yang tampil di laptop.</p>
+    <p id="local-code" class="local-code" hidden></p>
+    <form id="pair-form">
+      <label for="pair-code">Kode pairing enam digit</label>
+      <input id="pair-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Kode enam digit" autocomplete="off" required>
+      <p class="field-error" id="pair-error" role="alert" hidden></p>
+      <button class="button primary full" type="submit">Hubungkan</button>
+    </form>
+  </dialog>
 
-      <section class="view" id="view-measure" aria-label="Pengukuran jeruk">
-        <div class="work-grid">
-          <section class="camera-panel panel" aria-labelledby="camera-heading">
-            <div class="panel-heading">
-              <h2 id="camera-heading">Kamera</h2>
-              <span class="subtle-status" id="camera-status">Kamera belum aktif</span>
+  <main id="main" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <h1 id="page-title" tabindex="-1">Pemindaian jeruk</h1>
+        <p id="page-subtitle">Deteksi warna kulit dan estimasi diameter satu buah.</p>
+      </div>
+      <div class="header-status">
+        <span class="model-badge" id="model-badge" aria-describedby="model-message">Memeriksa model</span>
+        <p class="sr-only" id="model-message">Memeriksa kesiapan model.</p>
+      </div>
+    </div>
+    <div class="notice" id="global-message" role="status" hidden></div>
+
+    <section class="view" id="view-measure" aria-label="Pemindaian jeruk">
+      <section class="scanner panel" aria-labelledby="camera-heading">
+        <header class="scanner-header">
+          <h2 id="camera-heading">Area kamera</h2>
+          <span class="subtle-status" id="camera-status" role="status">Kamera belum aktif</span>
+        </header>
+        <div class="scanner-body">
+          <div id="viewport" class="viewport">
+            <video id="video" autoplay muted playsinline hidden></video>
+            <img id="uploaded-image" alt="Gambar jeruk atau penggaris pada bidang ukur" hidden>
+            <canvas id="overlay" aria-label="Kotak deteksi dan garis kalibrasi"></canvas>
+            <div class="camera-empty" id="camera-empty">
+              <img src="/static/orange-scan.jpg" alt="" width="1100" height="938" fetchpriority="high">
+              <div class="sample-reticle" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <span class="sample-label">Ilustrasi posisi buah</span>
             </div>
+            <div class="roi" id="roi" aria-hidden="true" hidden><span></span><span></span><span></span><span></span></div>
+            <div class="frame-instruction" aria-hidden="true">Sentuh dua tanda pada penggaris</div>
+            <div class="camera-caption"><span id="frame-label">Pratinjau</span><span id="frame-size">—</span></div>
+          </div>
 
-            <div id="viewport" class="viewport">
-              <video id="video" autoplay muted playsinline hidden></video>
-              <img id="uploaded-image" alt="Foto jeruk atau penggaris pada bidang ukur" hidden>
-              <canvas id="overlay" aria-label="Kotak deteksi dan garis kalibrasi"></canvas>
-              <div class="camera-empty" id="camera-empty">
-                <img src="/static/orange-placement.jpg" alt="" width="900" height="600" fetchpriority="high">
-                <div class="sample-reticle" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                <span class="sample-label">Contoh penempatan</span>
-                <p>Letakkan satu jeruk di tengah.</p>
-              </div>
-              <div class="roi" id="roi" aria-hidden="true" hidden><span></span><span></span><span></span><span></span></div>
-              <div class="frame-instruction" aria-hidden="true">Sentuh dua tanda penggaris</div>
-              <div class="camera-caption"><span id="frame-label">Tampilan kamera</span><span id="frame-size">—</span></div>
-            </div>
-
+          <div class="scanner-console">
+            <h3>Sumber gambar</h3>
             <div class="camera-controls">
               <button class="button primary" id="start-camera" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></svg>
-                Aktifkan kamera
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></svg>Aktifkan kamera
               </button>
-              <button class="button secondary" id="stop-camera" type="button" disabled hidden>Hentikan</button>
+              <button class="button primary" id="stop-camera" type="button" disabled hidden>Hentikan kamera</button>
               <button class="button secondary" id="choose-file" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg>
-                Pilih foto
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg>Pilih foto
               </button>
               <input type="file" id="image-file" accept="image/jpeg,image/png,image/webp" hidden>
             </div>
             <div class="analysis-controls">
+              <button class="button secondary" id="analyze-button" type="button" disabled hidden>Analisis foto</button>
               <label class="toggle-label"><input type="checkbox" id="auto-mode" disabled> Catat otomatis saat stabil</label>
-              <button class="button text-button" id="analyze-button" type="button" disabled>Masuk untuk analisis</button>
+              <div id="camera-access-hint" class="camera-access-hint"><button class="button text-button" id="auth-inline" type="button" aria-haspopup="dialog" disabled>Masuk untuk analisis <span aria-hidden="true">↗</span></button></div>
+            </div>
+            <div class="scanner-links">
+              <a class="calibration-shortcut" id="calibration-shortcut" href="#calibration-panel">Atur kalibrasi ukuran <span aria-hidden="true">↓</span></a>
               <a class="result-shortcut" id="result-shortcut" href="#result-heading" hidden>Lihat hasil <span aria-hidden="true">↓</span></a>
             </div>
-            <a class="calibration-next" id="calibration-next" href="#reference-cm" hidden>Isi jarak antara dua tanda <span aria-hidden="true">→</span></a>
-            <div class="camera-guidance">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg>
-              <div>
-                <p id="camera-guidance">Gunakan alas putih polos dan cahaya merata.</p>
-                <p class="camera-access-hint" id="camera-access-hint">Masuk untuk menganalisis dan mencatat hasil.</p>
-              </div>
+            <p id="camera-guidance" class="camera-guidance">Letakkan satu jeruk di tengah dengan alas putih polos.</p>
+            <a class="calibration-next" id="calibration-next" href="#reference-cm" hidden>Lanjut isi jarak acuan <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="result-panel panel" aria-labelledby="result-heading">
+        <header class="panel-heading result-head">
+          <h2 id="result-heading" tabindex="-1">Hasil pemindaian</h2>
+          <button class="button primary" id="commit-button" type="button" disabled>Catat hasil</button>
+        </header>
+        <div class="result-body">
+          <div class="result-state" id="result-state" role="status">
+            <span id="result-icon" class="result-icon" aria-hidden="true"><span id="result-dot" class="dot neutral"></span></span>
+            <div>
+              <h3 id="result-class">Belum ada hasil</h3>
+              <p id="result-message">Hasil muncul setelah gambar dianalisis.</p>
             </div>
-          </section>
+          </div>
+          <dl class="measurements">
+            <div class="diameter-row"><dt>Diameter</dt><dd id="result-diameter">—</dd></div>
+            <div><dt>Ukuran</dt><dd id="result-size">—</dd></div>
+            <div><dt>Warna kulit · RGB</dt><dd id="result-rgb">—</dd></div>
+            <div><dt>Skor model</dt><dd id="result-confidence">—</dd></div>
+          </dl>
+        </div>
+        <p class="fine-print result-note" id="diameter-help">Kalibrasi diperlukan untuk menampilkan diameter dalam cm.</p>
+      </section>
 
-          <div class="result-column">
-            <section class="result-panel panel" aria-labelledby="result-heading">
-              <div class="panel-heading">
-                <h2 id="result-heading" tabindex="-1">Hasil analisis</h2>
-                <span class="model-badge" id="model-badge" aria-describedby="model-message">Memeriksa model</span>
-                <p class="sr-only" id="model-message">Memeriksa kesiapan model.</p>
-              </div>
-              <div class="result-state" id="result-state" role="status">
-                <span id="result-icon" class="result-icon" aria-hidden="true"><span id="result-dot" class="dot neutral"></span></span>
-                <div>
-                  <h3 id="result-class">Belum ada hasil</h3>
-                  <p id="result-message">Aktifkan kamera atau pilih foto satu jeruk.</p>
-                </div>
-              </div>
-              <dl class="measurements">
-                <div class="diameter-row"><dt>Estimasi diameter</dt><dd id="result-diameter">—</dd></div>
-                <div><dt>Kategori ukuran</dt><dd id="result-size">—</dd></div>
-                <div><dt>Warna kulit · RGB</dt><dd id="result-rgb">—</dd></div>
-                <div><dt>Skor model</dt><dd id="result-confidence">—</dd></div>
-              </dl>
-              <div class="result-actions">
-                <a class="calibration-shortcut" id="calibration-shortcut" href="#calibration-panel">Atur kalibrasi ukuran <span aria-hidden="true">↘</span></a>
-                <p class="fine-print" id="diameter-help">Kalibrasi diperlukan untuk menampilkan diameter dalam cm.</p>
-                <button class="button dark full" id="commit-button" type="button" disabled>Catat hasil</button>
-              </div>
-            </section>
 
-            <details class="calibration panel" id="calibration-panel">
+      <details class="calibration panel" id="calibration-panel">
               <summary><span>Kalibrasi ukuran</span><span class="calibration-badge" id="calibration-badge">Belum diatur</span></summary>
               <div class="details-body">
                 <p>Sangga HP dan ganjal penggaris hingga setinggi bagian terlebar jeruk. Tandai dua garis yang mudah dibaca.</p>
@@ -172,28 +165,27 @@
                 <button class="button text-button" type="button" id="invalidate-calibration" hidden>Hapus kalibrasi</button>
               </div>
             </details>
-          </div>
+
+      <section class="sorting-section" aria-labelledby="sorting-title">
+        <div class="section-heading"><h2 id="sorting-title">Ringkasan sortir</h2><span class="mode-label">Simulasi</span></div>
+        <div class="bins">
+          <div class="bin green" data-bin="mentah"><span class="bin-swatch" aria-hidden="true"></span><div><h3>Mentah</h3><p>Hijau dominan</p></div><strong id="count-mentah">—</strong></div>
+          <div class="bin yellow" data-bin="setengah_matang"><span class="bin-swatch" aria-hidden="true"></span><div><h3>Setengah matang</h3><p>Kuning bercampur hijau</p></div><strong id="count-setengah_matang">—</strong></div>
+          <div class="bin orange" data-bin="matang"><span class="bin-swatch" aria-hidden="true"></span><div><h3>Matang</h3><p>Oranye dominan</p></div><strong id="count-matang">—</strong></div>
         </div>
-
-        <section class="sorting-section" aria-labelledby="sorting-title">
-          <div class="section-heading"><h2 id="sorting-title">Ringkasan sortir</h2><span class="mode-label">Simulasi</span></div>
-          <div class="bins">
-            <div class="bin green" data-bin="mentah"><span class="bin-swatch" aria-hidden="true"></span><div><h3>Mentah</h3><p>Hijau dominan</p></div><strong id="count-mentah">—</strong></div>
-            <div class="bin yellow" data-bin="setengah_matang"><span class="bin-swatch" aria-hidden="true"></span><div><h3>Setengah matang</h3><p>Kuning bercampur hijau</p></div><strong id="count-setengah_matang">—</strong></div>
-            <div class="bin orange" data-bin="matang"><span class="bin-swatch" aria-hidden="true"></span><div><h3>Matang</h3><p>Oranye dominan</p></div><strong id="count-matang">—</strong></div>
-          </div>
-          <div class="sorting-notes">
-            <p class="simulation-message" id="simulation-message">Wadah sortir ditampilkan secara virtual.</p>
-            <p class="simulation-message" id="rejection-count">Tidak terklasifikasi: —</p>
-          </div>
-        </section>
+        <div class="sorting-notes">
+          <p class="simulation-message" id="simulation-message">Jumlah buah ditampilkan setelah masuk.</p>
+          <p class="simulation-message" id="rejection-count">Tidak terklasifikasi: —</p>
+        </div>
       </section>
+    </section>
 
-      <section class="view" id="view-dataset" hidden>
+
+    <section class="view" id="view-dataset" hidden>
         <div class="split-content">
           <section class="panel padded">
             <h2>Simpan foto</h2>
-            <p>Pilih label untuk gambar yang dibuka di Pengukuran. Foto disimpan di laptop.</p>
+            <p>Pilih label untuk gambar yang dibuka di Pemindaian. Foto disimpan di laptop.</p>
             <form id="capture-form">
               <label for="capture-class">Label manual</label>
               <select id="capture-class"><option value="0">Mentah · hijau</option><option value="1">Setengah matang · kuning-hijau</option><option value="2">Matang · oranye</option></select>

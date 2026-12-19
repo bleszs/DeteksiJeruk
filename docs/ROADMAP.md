@@ -2,11 +2,19 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Konsol pemindaian baru (D015)
+
+- [x] Terapkan struktur konsol baru dari referensi Figma dan UI/UX Pro Max. Kamera dan sumber gambar berada dalam satu konsol. Hasil menjadi pita data di bawah. Navigasi ada di atas dan login memakai dialog.
+- [x] Uji tujuh ukuran Chrome dari 320 hingga 1440 px, termasuk 844 × 390 px. Pada lingkungan terisolasi, uji pratinjau kamera, dialog login dan Escape, analisis, pengisian dan simpan kalibrasi, serta perpindahan tab.
+- [ ] Uji kamera dan ketelitian ukuran pada Android fisik dengan jeruk nyata.
+
 ## Redesain stasiun sortir (D014)
 
 - [x] Terapkan sistem visual UI/UX Pro Max pada pengukuran, koleksi foto, riwayat, dan panduan. Foto contoh penempatan tampil sebelum kamera aktif.
 - [x] Permudah perpindahan antara kamera, hasil di HP, dan form kalibrasi. Isian jarak cm terbuka langsung setelah pengguna menandai dua titik.
 - [x] Uji browser Chrome lokal pada lebar 320, 390, 768, 844 (lanskap), dan 1440 piksel. Uji kamera sintetis, login, analisis, dan simpan kalibrasi memakai API uji terisolasi. Tiga puluh tes Python lokal dan dua tes proxy lulus.
+- [x] Publikasi Vercel READY dan Railway commit `7b60e36` SUCCESS. Uji Chrome pada alamat publik lulus pada 1440 dan 390 px untuk login, buka dan hentikan kamera sintetis, panel kalibrasi, serta navigasi. Pengujian publik hanya membaca riwayat setelah login. Jumlah catatan tetap satu.
+- [x] Pulihkan akses saat DNS Windows gagal pada domain JerukDeteksi dan domain lain. DNS publik masih mengembalikan alamat JerukDeteksi dan endpoint Vercel merespons HTTP 200. Setelah menyambungkan ulang Cloudflare WARP dan membersihkan cache DNS, DNS Windows kembali berfungsi. Chrome membuka dashboard dan menampilkan model siap.
 - [ ] Uji kegunaan redesain bersama operator di HP fisik dan ukur diameter terhadap penggaris.
 
 ## Kamera dan ukuran cm setelah laporan pengguna

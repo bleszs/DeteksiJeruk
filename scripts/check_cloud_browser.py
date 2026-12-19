@@ -24,6 +24,7 @@ if __name__=='__main__':
                 page.on('pageerror',lambda error:errors.append(str(error)))
                 stage=name+':load';page.goto(args.url,wait_until='networkidle')
                 stage=name+':login';expect(page.locator('#pair-code')).to_have_attribute('type','password')
+                page.locator('#auth-open').click()
                 page.locator('#pair-code').fill(values['JERUK_ACCESS_CODE']);page.locator('#pair-form button').click()
                 expect(page.locator('#pairing-panel')).to_be_hidden(timeout=30000)
                 expect(page.locator('#server-status')).to_have_text('Terhubung ke server',timeout=30000)

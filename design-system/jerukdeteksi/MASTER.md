@@ -1,26 +1,24 @@
 # Sistem visual JerukDeteksi
 
-Arah desain dihasilkan dengan UI/UX Pro Max untuk `produce inspection operations dashboard`. Aplikasi memakai hierarki minimalis, grid kerja yang ringkas, dan tipografi data yang mudah dipindai. Pencarian tambahan untuk dashboard operasional, ukuran sasaran web, breakpoint, dan pesan validasi dipakai untuk meninjau interaksi.
+UI/UX Pro Max dijalankan dengan kueri `machine vision inspection dashboard`, variasi 8 dan kepadatan 7. Terapkan kontras tinggi dan grid konsol pada dashboard inspeksi. Referensi tata letaknya adalah [dashboard visi komputer Figma](https://www.figma.com/resource-library/ai-projects-for-college-students/#8-computer-vision-monitoring-dashboard).
 
 | Peran | Nilai |
 | --- | --- |
-| Latar aplikasi | `#f5f4ee` |
-| Permukaan panel | `#fffefa` |
-| Teks | `#20271f` |
-| Rel navigasi dan simpan | `#22281f` |
-| Aksi ambil gambar | `#b3401c` |
-| Navigasi aktif | `#dcebb0` |
-| Tipografi antarmuka | Manrope lokal |
-| Data numerik | Cascadia Mono atau monospace sistem |
+| Latar | `#10101a` |
+| Permukaan konsol | `#171724` |
+| Bingkai kamera | `#0d0e19` |
+| Teks utama | `#f6f4ff` |
+| Teks sekunder | `#b8b6ce` |
+| Aksi utama | `#c6b2ff` dengan teks `#20143e` |
+| Status siap | `#8be4b4` |
+| Judul | Space Grotesk lokal |
+| Isi | Manrope lokal |
+| Ukuran dan status | Cascadia Mono atau monospace sistem |
 
-## Aturan tata letak
+- Navigasi atas tetap berada dalam alur dokumen agar area baca HP lapang.
+- Letakkan sumber gambar dan tindakan di sebelah pratinjau pada laptop, serta di bawah pratinjau pada layar kecil.
+- Tampilkan status dengan label teks, bukan dengan warna saja. Gunakan tanda pisah saat data belum ada.
+- Gunakan dialog native yang dapat ditutup dengan Escape. Perlakukan pesan login dan kalibrasi sebagai bagian form.
+- Patuhi preferensi gerakan berkurang. Kontrol utama kamera memakai sasaran sentuh sekitar 44 piksel CSS.
 
-- Prioritaskan kamera, hasil, dan aksi pencatatan dalam urutan visual dan DOM.
-- Pada desktop, tempatkan kamera dan hasil berdampingan. Pada ponsel, tampilkan kamera lebih dulu dan letakkan navigasi di bawah.
-- Gunakan foto contoh hanya untuk menunjukkan posisi awal. Tampilkan label “Contoh penempatan”. Pratinjau kamera dan foto pengguna menempati bingkai yang sama.
-- Tampilkan angka sortir dari data sesi. Gunakan tanda pisah selama data belum tersedia.
-- Gunakan bentuk, label teks, fokus keyboard, dan warna secara bersama. Sasaran sentuh utama sekurang-kurangnya 44 piksel CSS.
-- Saat menandai acuan, arahkan pengguna ke gambar dan beri tautan kembali ke isian jarak. Koordinat keyboard dan ambang ukuran tersedia di bagian lanjutan.
-- Foto penempatan berasal dari [Maria Victoria Portelles di Pexels](https://www.pexels.com/photo/orange-fruit-54369/).
-
-Implementasi dan keputusan lanjutan ada di [DESIGN.md](../../DESIGN.md).
+Lihat [DESIGN.md](../../DESIGN.md) untuk alur dan sumber visual.

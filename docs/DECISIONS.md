@@ -1,5 +1,9 @@
 # Keputusan dan asumsi
 
+## D015: Konsol pemindaian baru
+
+Pengguna meminta antarmuka baru dengan inspirasi Pinterest atau Figma. Referensi yang dipakai adalah dashboard visi komputer dan koleksi dashboard Figma. UI/UX Pro Max mendukung desain konsol kontras tinggi dengan navigasi horizontal, area kamera lebar, kontrol sumber di kiri pada laptop dan di bawah pada HP, serta hasil sebagai pita pengukuran. Kode akses dimasukkan lewat dialog yang dapat dibuka dari header dan area kamera. Lihat [DESIGN.md](../DESIGN.md).
+
 ## D014: Stasiun sortir dengan UI/UX Pro Max
 
 Redesain mengikuti permintaan pengguna untuk memakai skill UI/UX Pro Max. Sistem visual mengambil hierarki dan grid dari rekomendasi minimalisme Swiss. Kamera tetap menjadi tugas utama, dengan foto contoh yang jelas labelnya sebelum pratinjau dibuka. Rel desktop dan navigasi bawah HP memakai empat tab yang sama. Kalibrasi menempatkan isian cm di depan dan menyimpan koordinat opsional di bagian lanjutan. Lihat [DESIGN.md](../DESIGN.md).

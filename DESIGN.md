@@ -1,18 +1,18 @@
 # Rancangan antarmuka JerukDeteksi
 
-## Stasiun sortir
+## Konsol pemindaian
 
-Redesain ini mengikuti rekomendasi sistem visual dan pedoman interaksi dari skill **UI/UX Pro Max**. Minimalisme Swiss diterapkan melalui judul yang jelas, grid yang teratur, dan angka berhuruf monospace. Nuansa putih hangat, aksen jingga, dan hijau gelap mengikuti konteks JerukDeteksi. Token dan aturan penggunaan ada di [sistem visual](design-system/jerukdeteksi/MASTER.md).
+Antarmuka memakai [referensi dashboard visi komputer Figma](https://www.figma.com/resource-library/ai-projects-for-college-students/#8-computer-vision-monitoring-dashboard) untuk menempatkan kamera sebagai area utama. [Koleksi dashboard Figma](https://www.figma.com/templates/dashboard-designs/) memberi referensi hierarki panel dan navigasi. UI/UX Pro Max memberi arah kontras tinggi, grid yang tegas dan breakpoint responsif. Token dan keputusan visual ada di [sistem visual](design-system/jerukdeteksi/MASTER.md).
 
-Pada laptop, rel navigasi ada di kiri dan kamera berdampingan dengan hasil. Pada HP, navigasi ada di bawah dan kamera muncul lebih dulu. Ringkasan sortir menggunakan data sesi setelah masuk. Foto satu jeruk di panel kamera menunjukkan posisi buah sebelum operator membuka kamera. Aset ini adalah foto ilustrasi dari [Maria Victoria Portelles di Pexels](https://www.pexels.com/photo/orange-fruit-54369/).
+Navigasi horizontal muncul di atas. Pada laptop, sumber gambar dan pengaturan pemindaian berada di sisi kiri bingkai kamera. Pada HP, bingkai muncul di atas sumber gambar. Hasil pemindaian berada dalam satu pita data di bawahnya. Riwayat, koleksi foto, dan panduan memakai palet dan hierarki yang sama. Dialog masuk bisa dibuka dari header atau dari panel kamera.
+
+Foto awal adalah ilustrasi posisi buah dari [Trac Vu di Unsplash](https://unsplash.com/photos/orange-fruit-on-black-table-YCowzuvCvMM). Saat pengukuran nyata, instruksi memakai alas putih polos. Kamera dan foto pengguna menggunakan `object-fit: contain` agar penanda penggaris mengikuti koordinat gambar.
 
 ## Alur operator
 
-1. Buka pratinjau kamera atau pilih satu foto. Masukkan kode kelompok untuk memulai analisis dan menyimpan hasil.
-2. Pantau kategori warna, diameter, dan status kestabilan. Saat hasil siap di HP, tautan **Lihat hasil** membawa pengguna ke panel pencatatan.
-3. Untuk diameter cm, buka **Atur kalibrasi ukuran**. Tombol penanda membekukan gambar dan memindahkan layar ke dua titik acuan. Setelah menandai keduanya, **Isi jarak antara dua tanda** memfokuskan isian cm. Koordinat keyboard dan ambang ukuran ada pada panel lanjutan.
-4. Catat hasil stabil sekali. Angkat jeruk sebelum buah berikutnya. Riwayat menyediakan ekspor CSV dan status Blynk.
-
-Ukuran tampilan mengikuti konteks perangkat. Video menggunakan `object-fit: contain` agar batas gambar kamera dan koordinat pengukuran konsisten. Status diberi label teks, navigasi dan form dapat dioperasikan dengan keyboard, dan transisi menghormati preferensi gerakan berkurang.
+1. Aktifkan kamera atau pilih gambar. Tombol **Masuk** membuka dialog kode akses. Kontrol analisis tersedia setelah sesi masuk.
+2. Lihat keputusan warna, diameter, kategori ukuran, RGB, dan skor model di bawah kamera.
+3. Buka **Atur kalibrasi ukuran** jika perlu menghitung cm. Bekukan gambar, tandai dua garis penggaris, lalu lanjut ke isian jaraknya.
+4. Catat satu hasil yang stabil. Angkat buah sebelum pemindaian berikutnya. Periksa sinkronisasi Blynk di riwayat.
 
 Implementasi ada di [index.html](app/static/index.html), [style.css](app/static/style.css), dan [app.js](app/static/app.js). Kriteria operasional mengikuti [PRD.md](PRD.md) dan [rencana uji](docs/TEST_PLAN.md).
