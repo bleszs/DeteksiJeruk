@@ -2,6 +2,13 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Redesain stasiun sortir (D014)
+
+- [x] Terapkan sistem visual UI/UX Pro Max pada pengukuran, koleksi foto, riwayat, dan panduan. Foto contoh penempatan tampil sebelum kamera aktif.
+- [x] Permudah perpindahan antara kamera, hasil di HP, dan form kalibrasi. Isian jarak cm terbuka langsung setelah pengguna menandai dua titik.
+- [x] Uji browser Chrome lokal pada lebar 320, 390, 768, 844 (lanskap), dan 1440 piksel. Uji kamera sintetis, login, analisis, dan simpan kalibrasi memakai API uji terisolasi. Tiga puluh tes Python lokal dan dua tes proxy lulus.
+- [ ] Uji kegunaan redesain bersama operator di HP fisik dan ukur diameter terhadap penggaris.
+
 ## Kamera dan ukuran cm setelah laporan pengguna
 
 - [x] Temukan penyebab tombol kamera tidak dapat ditekan sebelum login: kontrol sebelumnya mensyaratkan sesi, padahal pratinjau kamera berjalan lokal di browser. Tombol kamera kini aktif tanpa sesi; analisis dan pencatatan tetap memerlukan kode akses.
@@ -84,6 +91,7 @@ Kurasi meninjau contact sheet dan grup ambigu, bukan audit ahli setiap buah. Ide
 - [x] RGB dari kulit; kontur diameter terpisah; null bila pengukuran tidak valid.
 - [x] Beri ruang di luar kotak YOLO dan tolak pengukuran saat kontur terpotong, menyatu dengan latar, atau bentuknya meragukan. Uji regresi JPEG sintetis mencakup kotak terlalu sempit, jeruk lonjong, latar cokelat, latar persegi hijau, buah terpotong, dan daun menempel.
 - [x] Panduan kalibrasi menjelaskan alas putih, tinggi penggaris dan cara mengisi jarak antara dua tanda. Form meminta panjang yang ditandai secara eksplisit.
+- [x] Publikasi terverifikasi pada 19 Desember 2026. Railway `8b1c022` SUCCESS, Vercel READY, health HTTP 200 dengan model siap, dan panel kalibrasi publik lulus di Chrome pada 1440 dan 390 px. Sebelum publikasi, 32 tes Python dan 2 tes proxy lulus.
 - Pemeriksaan tambahan pada 94 foto sumber dengan kotak dari anotasi menghasilkan 0 kontur yang lolos pemeriksaan baru. Foto sumber didominasi latar kebun. Pemeriksaan tersebut mengukur ketersediaan kontur saja karena foto sumber tidak punya skala cm. Verifikasi kondisi meja dengan jeruk fisik tetap diperlukan.
 - [x] Gate stabil, penolakan confidence, transaksi unik/idempoten dan menunggu pengangkatan persisten.
 - [x] Simulasi wadah dan CSV.

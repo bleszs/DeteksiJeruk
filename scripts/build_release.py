@@ -17,9 +17,10 @@ if __name__=='__main__':
                 'requirements.cloud.txt','requirements.cloud.lock.txt','requirements.in','requirements.lock.txt',
                 'requirements.training.lock.txt','run.py','Mulai.ps1','pytest.ini']
     files += [ROOT/name for name in root_names if (ROOT/name).is_file()]
-    for folder in ['app','api','lib','scripts','docs','supabase','configs','tests','notebooks']:
+    for folder in ['app','api','lib','scripts','docs','design-system','supabase','configs','tests','notebooks']:
         files += [p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts
                   and p.suffix.lower() in {'.py','.js','.mjs','.html','.css','.svg','.woff2','.txt','.md','.sql','.json','.yaml','.csv','.ipynb'}]
+    files += [ROOT/'app/static/orange-placement.jpg',ROOT/'app/static/fonts/Manrope.ttf']
     files += [ROOT/'models/jeruk11n.onnx',ROOT/'models/jeruk11n.json',ROOT/'models/DATA_SOURCES.md']
     sensitive=[]
     for name in ['.env','.env.cloud']:

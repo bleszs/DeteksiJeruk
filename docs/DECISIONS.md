@@ -1,5 +1,9 @@
 # Keputusan dan asumsi
 
+## D014: Stasiun sortir dengan UI/UX Pro Max
+
+Redesain mengikuti permintaan pengguna untuk memakai skill UI/UX Pro Max. Sistem visual mengambil hierarki dan grid dari rekomendasi minimalisme Swiss. Kamera tetap menjadi tugas utama, dengan foto contoh yang jelas labelnya sebelum pratinjau dibuka. Rel desktop dan navigasi bawah HP memakai empat tab yang sama. Kalibrasi menempatkan isian cm di depan dan menyimpan koordinat opsional di bagian lanjutan. Lihat [DESIGN.md](../DESIGN.md).
+
 ## D013: Rombak antarmuka operator untuk laptop dan HP
 
 Pengguna meminta desain web dirombak total dengan rujukan [UI/UX Pro Max](https://uupm.cc/) dan secara eksplisit tidak ingin memakai skill `impeccable`. Struktur lama dengan sidebar gelap dan teks kecil diganti oleh header navigasi pada laptop, navigasi bawah pada HP, urutan tiga tindakan yang jelas, kamera sebagai fokus, hasil di sebelahnya pada layar lebar, dan tombol catat yang menonjol setelah hasil tersedia. Kalibrasi tetap opsional melalui panel disclosure. Kode API, model, ledger, dan Blynk tidak berubah. Desain rinci dan bukti viewport dicatat pada `DESIGN.md`.

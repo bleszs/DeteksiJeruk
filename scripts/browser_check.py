@@ -35,7 +35,7 @@ if __name__=='__main__':
             page.evaluate('document.fonts.ready')
             page.screenshot(path=str(OUT/f'{name}-measurement.png'),full_page=True)
             assert page.locator('#result-class').inner_text()=='Belum ada pengukuran'
-            expect(page.locator('#model-badge')).to_have_text('Checkpoint siap' if model_ready else 'Belum dilatih')
+            expect(page.locator('#model-badge')).to_have_text('YOLO11n siap' if model_ready else 'Model belum siap')
             if name=='desktop':
                 page.locator('#start-camera').click()
                 expect(page.locator('#camera-status')).to_have_text('Kamera aktif')
