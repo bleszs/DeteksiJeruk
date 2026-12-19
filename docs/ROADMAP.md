@@ -2,10 +2,15 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
-## Konsol pemindaian baru (D015)
+## Pemulihan stasiun sortir terang (D016)
+
+- [x] Pulihkan antarmuka dan aset D014 dari commit `7b60e36` sesuai pilihan pengguna.
+
+## Konsol pemindaian gelap (D015, arsip)
 
 - [x] Terapkan struktur konsol baru dari referensi Figma dan UI/UX Pro Max. Kamera dan sumber gambar berada dalam satu konsol. Hasil menjadi pita data di bawah. Navigasi ada di atas dan login memakai dialog.
 - [x] Uji tujuh ukuran Chrome dari 320 hingga 1440 px, termasuk 844 × 390 px. Pada lingkungan terisolasi, uji pratinjau kamera, dialog login dan Escape, analisis, pengisian dan simpan kalibrasi, serta perpindahan tab.
+- [x] Vercel READY dan Railway commit `a82e69f` SUCCESS. Di domain publik, Chrome lulus uji pratinjau kamera sintetis dan penghentian, dialog dan login, navigasi, serta panel kalibrasi pada 1440 dan 390 px. Pemeriksaan publik membaca satu catatan lama tanpa menambah hasil.
 - [ ] Uji kamera dan ketelitian ukuran pada Android fisik dengan jeruk nyata.
 
 ## Redesain stasiun sortir (D014)

@@ -24,7 +24,6 @@ if __name__=='__main__':
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.goto(base,wait_until='networkidle')
             model_ready=context.request.get(base+'/api/health').json()['model']['ready']
-            page.locator('#auth-open').click()
             page.locator('#pair-form button').click()
             page.locator('#pairing-panel').wait_for(state='hidden')
             expect(page.locator('#server-status')).to_have_text('Terhubung ke laptop')
@@ -35,7 +34,7 @@ if __name__=='__main__':
                 expect(page.locator('#cloud-footer')).to_contain_text('Blynk tersinkron')
             page.evaluate('document.fonts.ready')
             page.screenshot(path=str(OUT/f'{name}-measurement.png'),full_page=True)
-            assert page.locator('#result-class').inner_text()=='Belum ada hasil'
+            assert page.locator('#result-class').inner_text()=='Belum ada pengukuran'
             expect(page.locator('#model-badge')).to_have_text('YOLO11n siap' if model_ready else 'Model belum siap')
             if name=='desktop':
                 page.locator('#start-camera').click()
@@ -45,7 +44,7 @@ if __name__=='__main__':
             page.locator('#image-file').set_input_files(str(ROOT/'data/research/buah-jeruk-ufe2l/preview_1.jpg'))
             page.locator('#analyze-button').click()
             if model_ready:
-                expect(page.locator('#result-class')).not_to_have_text('Belum ada hasil')
+                expect(page.locator('#result-class')).not_to_have_text('Belum ada pengukuran')
             else:
                 expect(page.locator('#result-class')).to_have_text('Model belum siap')
                 assert page.locator('#commit-button').is_disabled()

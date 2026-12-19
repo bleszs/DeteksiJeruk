@@ -3,11 +3,11 @@ const $ = id => document.getElementById(id);
 const labels = {mentah:'Mentah', setengah_matang:'Setengah matang', matang:'Matang'};
 const state = {paired:false, stream:null, photo:null, photoUrl:null, cameraKey:'upload', ready:false,
   busy:false, current:null, calibration:null, marking:false, points:[], page:0, pending:null, generation:0, cameraStarting:false,
-  cloudMode:false,authReady:false,maxUploadBytes:5*1024*1024,refreshing:false,savingCalibration:false};
-const titles = {measure:['Pemindaian jeruk','Deteksi warna kulit dan estimasi diameter satu buah.'],
-  dataset:['Koleksi foto jeruk','Beri label pada foto untuk pengujian dan pelatihan model.'],
-  history:['Riwayat pengukuran','Lihat hasil per buah, status Blynk, dan ekspor CSV.'],
-  guide:['Panduan penggunaan','Siapkan kamera, atur skala, lalu catat hasil.']};
+  cloudMode:false,maxUploadBytes:5*1024*1024,refreshing:false,savingCalibration:false};
+const titles = {measure:['Pengukuran','Stasiun sortir jeruk','Deteksi warna dan ukur diameter, satu jeruk setiap kali.'],
+  dataset:['Koleksi foto','Koleksi foto jeruk','Beri label pada foto untuk pengujian dan pelatihan model.'],
+  history:['Riwayat','Riwayat pengukuran','Lihat hasil per buah, status Blynk, dan ekspor CSV.'],
+  guide:['Panduan','Panduan penggunaan','Siapkan kamera, atur skala, lalu catat hasil.']};
 
 function message(text, success=false) {
   const box=$('global-message'); box.textContent=text; box.hidden=!text; box.classList.toggle('success',success);
@@ -18,7 +18,7 @@ async function api(path, options={}) {
   catch { throw new Error(state.cloudMode?'Server tidak terjangkau. Periksa internet; server gratis dapat memerlukan waktu untuk aktif kembali.':'Laptop tidak terjangkau. Periksa sambungan HP ke laptop, lalu hubungkan kembali.'); }
   if (!response.ok) {
     const data=await response.json().catch(()=>({}));
-    if(response.status===401){state.paired=false; updateControls();}
+    if(response.status===401){state.paired=false; $('pairing-panel').hidden=false; updateControls();}
     throw new Error(typeof data.detail==='string'?data.detail:`Permintaan gagal (${response.status}). Periksa isian atau koneksi.`);
   }
   return response.json();
@@ -26,14 +26,10 @@ async function api(path, options={}) {
 function jsonBody(data){return {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)};}
 function updateControls(){
   const hasFrame=!!(state.photo || (state.stream && $('video').videoWidth));
-  $('auth-open').hidden=state.paired;
-  $('auth-open').disabled=!state.authReady;
-  $('auth-inline').disabled=!state.authReady;
   $('analyze-button').disabled=!state.paired || !hasFrame || state.busy || state.marking;
-  $('analyze-button').hidden=!state.paired;
   $('start-camera').hidden=!!state.stream;
   $('start-camera').disabled=state.cameraStarting;
-  $('analyze-button').textContent=state.stream?'Analisis sekarang':'Analisis foto';
+  $('analyze-button').textContent=!state.paired?'Masuk untuk analisis':state.stream?'Analisis sekarang':'Analisis foto';
   $('camera-access-hint').hidden=state.paired;
   $('stop-camera').hidden=!state.stream;
   $('stop-camera').disabled=!state.stream;
@@ -71,7 +67,6 @@ async function refresh(){
       'Acuan tersimpan untuk posisi dan resolusi kamera yang sama.':
       'Kalibrasi diperlukan untuk menampilkan diameter dalam cm.';
     $('rejection-count').textContent=`Tidak terklasifikasi: ${data.summary.counts.tolak} catatan`;
-    if($('simulation-message').textContent==='Jumlah buah ditampilkan setelah masuk.')$('simulation-message').textContent='Jumlah berdasarkan catatan tersimpan.';
     const cloud=data.cloud;
     $('cloud-footer').textContent=!cloud.configured?'Blynk belum dikonfigurasi':cloud.status==='synced'?
       `Blynk tersinkron · ${data.summary.pending} catatan menunggu`:cloud.error?
@@ -92,7 +87,7 @@ async function initialize(){
       document.querySelector('label[for="pair-code"]').textContent='Kode akses kelompok';
       document.querySelector('#pair-form button').textContent='Masuk';
       const datasetPanels=document.querySelectorAll('#view-dataset .padded');
-      datasetPanels[0].querySelector('p').textContent='Pilih label untuk gambar yang dibuka di Pemindaian. Foto disimpan di koleksi privat.';
+      datasetPanels[0].querySelector('p').textContent='Pilih label untuk gambar yang dibuka di Pengukuran. Foto disimpan di koleksi privat.';
       datasetPanels[1].querySelector('h2').textContent='Koleksi cloud';
       const guideSteps=document.querySelectorAll('.guide-steps li');
       guideSteps[0].querySelector('h3').textContent='Masuk melalui dashboard HTTPS';
@@ -101,57 +96,31 @@ async function initialize(){
       connectionParagraphs[0].textContent='Server aplikasi mengirim hasil dan penghitung ke Blynk. Token disimpan pada server dan tidak ditampilkan di halaman ini.';
       connectionParagraphs[1].textContent='Deteksi cloud memerlukan internet. Jika sambungan putus, tidak ada inferensi atau catatan baru. Hasil yang sudah tersimpan tetap ada di database cloud.';
     }
-    state.authReady=true;setModel(health.model);$('server-status').textContent=state.cloudMode?'Server tersedia':'Laptop tersedia';$('server-dot').className='dot online';}
+    setModel(health.model); $('server-status').textContent=state.cloudMode?'Server tersedia':'Laptop tersedia';$('server-dot').className='dot online';}
   catch(error){message(error.message);$('server-status').textContent=state.cloudMode?'Server tidak terjangkau':'Laptop tidak terjangkau';return;}
   try{
-    await api('/api/status');state.paired=true;
-    if($('pairing-panel').open)$('pairing-panel').close();
-    await refresh();
+    await api('/api/status'); state.paired=true; $('pairing-panel').hidden=true; await refresh();
   }catch{
     // Pairing code is only available through localhost on the laptop.
     if(!state.cloudMode)try{const response=await fetch('/api/local-pairing');if(response.ok){const data=await response.json();$('local-code').textContent=`Kode perangkat: ${data.code}`;$('local-code').hidden=false;$('pair-code').value=data.code;$('pairing-help').textContent='Gunakan kode ini di HP. Klik Hubungkan untuk memakai laptop ini.';}}catch{}
   }
   updateControls();
 }
-function setPairingError(text=''){
-  $('pair-error').textContent=text;
-  $('pair-error').hidden=!text;
-}
-function openPairing(){
-  if(!state.authReady || state.paired || $('pairing-panel').open)return;
-  setPairingError();
-  $('pairing-panel').showModal();
-  $('pair-code').focus();
-}
-$('auth-open').addEventListener('click',openPairing);
-$('auth-inline').addEventListener('click',openPairing);
-$('pair-code').addEventListener('input',()=>setPairingError());
 $('pair-form').addEventListener('submit',async event=>{
-  event.preventDefault();
-  const button=event.submitter;
-  if(button.disabled)return;
-  button.disabled=true;setPairingError();
-  try{
-    await api(state.cloudMode?'/api/login':'/api/pair',jsonBody(state.cloudMode?{access_code:$('pair-code').value}:{code:$('pair-code').value}));
-    state.paired=true;$('pair-code').value='';$('pairing-panel').close();updateControls();
-    $('page-title').focus({preventScroll:true});
-    const confirmation=state.cloudMode?'Berhasil masuk.':'Perangkat terhubung.';
-    message(confirmation,true);
-    setTimeout(()=>{if($('global-message').textContent===confirmation)$('global-message').hidden=true;},4500);
-    await refresh();
-  }catch(error){setPairingError(error.message);$('pair-code').focus();}
-  finally{button.disabled=false;updateControls();}
+  event.preventDefault();const button=event.submitter;button.disabled=true;
+  try{await api(state.cloudMode?'/api/login':'/api/pair',jsonBody(state.cloudMode?{access_code:$('pair-code').value}:{code:$('pair-code').value}));$('pair-code').value='';state.paired=true;updateControls();$('pairing-panel').hidden=true;const confirmation=state.cloudMode?'Berhasil masuk.':'Perangkat terhubung.';message(confirmation,true);setTimeout(()=>{const box=$('global-message');if(box.textContent===confirmation)box.hidden=true;},4500);await refresh();}
+  catch(error){message(error.message);}finally{button.disabled=false;updateControls();}
 });
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
   const view=button.dataset.view;
   document.querySelectorAll('.view').forEach(section=>section.hidden=section.id!==`view-${view}`);
   document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b===button);if(b===button)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-  [$('page-title').textContent,$('page-subtitle').textContent]=titles[view];
+  [$('page-name').textContent,$('page-title').textContent,$('page-subtitle').textContent]=titles[view];
   $('page-title').focus({preventScroll:true});
   window.scrollTo(0,0);
   if(view==='history' && state.paired)loadHistory().catch(error=>message(error.message));
 }));
-const EMPTY_GUIDANCE='Letakkan satu jeruk di tengah dengan alas putih polos.';
+const EMPTY_GUIDANCE='Gunakan alas putih polos dan cahaya merata.';
 function setReadout(id,text){
   const node=$(id);
   if(node.textContent!==text)node.textContent=text;

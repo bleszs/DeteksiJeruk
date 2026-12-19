@@ -1,5 +1,9 @@
 # Keputusan dan asumsi
 
+## D016: Kembali ke stasiun sortir terang
+
+Pengguna memilih tampilan D014 yang dipakai sebelum konsol gelap D015. Tampilan, aset, dan perilaku antarmuka dipulihkan dari commit `7b60e36`. Rel navigasi laptop, navigasi bawah HP, dan login di halaman kembali menjadi rancangan aktif. Lihat [DESIGN.md](../DESIGN.md).
+
 ## D015: Konsol pemindaian baru
 
 Pengguna meminta antarmuka baru dengan inspirasi Pinterest atau Figma. Referensi yang dipakai adalah dashboard visi komputer dan koleksi dashboard Figma. UI/UX Pro Max mendukung desain konsol kontras tinggi dengan navigasi horizontal, area kamera lebar, kontrol sumber di kiri pada laptop dan di bawah pada HP, serta hasil sebagai pita pengukuran. Kode akses dimasukkan lewat dialog yang dapat dibuka dari header dan area kamera. Lihat [DESIGN.md](../DESIGN.md).
