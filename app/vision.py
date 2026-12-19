@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path
 import hashlib
 import json
+from math import ceil
 import threading
 import warnings
 
@@ -91,43 +92,66 @@ def measure(image, bbox, calibration, geometry):
     height, width = image.shape[:2]
     x1, y1, x2, y2 = [int(round(v)) for v in bbox]
     x1, y1, x2, y2 = max(0, x1), max(0, y1), min(width, x2), min(height, y2)
-    crop = image[y1:y2, x1:x2]
     value = {'rgb_mean': None, 'diameter_cm': None, 'size_class': None, 'diameter_px': None,
              'mask_status': 'invalid', 'diameter_mask_status': 'invalid', 'rgb_method': None,
              'calibration_id': None, 'measurement_reason': 'Mask kulit belum valid.'}
-    if crop.size == 0:
+    box_w, box_h = x2 - x1, y2 - y1
+    if box_w <= 0 or box_h <= 0:
         return value
+
+    # Allow a slightly tight detector box to recover the whole fruit outline.
+    pad_x, pad_y = ceil(.12 * box_w), ceil(.12 * box_h)
+    left, top = max(0, x1 - pad_x), max(0, y1 - pad_y)
+    crop = image[top:min(height, y2 + pad_y), left:min(width, x2 + pad_x)]
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
     mask = cv2.inRange(hsv, np.array([0, 55, 35], dtype=np.uint8), np.array([95, 255, 255], dtype=np.uint8))
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
-    # A conservative central patch samples actual skin pixels while avoiding
-    # branches/leaves that can join the outer contour on orchard references.
-    # This patch is used for RGB only, never as an invented diameter boundary.
-    ch, cw = crop.shape[:2]
-    center = np.zeros(mask.shape, dtype=np.uint8)
-    center[int(.2*ch):max(int(.8*ch),int(.2*ch)+1), int(.2*cw):max(int(.8*cw),int(.2*cw)+1)] = 255
-    rgb_mask = cv2.bitwise_and(mask, center)
-    if cv2.countNonZero(rgb_mask) >= max(25, cv2.countNonZero(center)*.60):
-        blue, green, red, _ = cv2.mean(crop, mask=rgb_mask)
+
+    # Sample color within the original detector box independently of diameter.
+    box_left, box_top = x1 - left, y1 - top
+    patch = np.s_[box_top + int(.2*box_h):box_top + ceil(.8*box_h),
+                  box_left + int(.2*box_w):box_left + ceil(.8*box_w)]
+    rgb_mask = mask[patch]
+    if cv2.countNonZero(rgb_mask) >= max(25, rgb_mask.size * .60):
+        blue, green, red, _ = cv2.mean(crop[patch], mask=rgb_mask)
         value.update(rgb_mean=[round(red, 1), round(green, 1), round(blue, 1)], mask_status='valid', rgb_method='central_skin_hsv_patch')
         value['measurement_reason'] = 'RGB tersedia dari area tengah kulit; kontur diameter belum valid.'
+
+    center_xy = (box_left + box_w / 2, box_top + box_h / 2)
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    if not contours:
+    contour = max((c for c in contours if cv2.pointPolygonTest(c, center_xy, False) >= 0),
+                  key=cv2.contourArea, default=None)
+    if contour is None:
         return value
-    contour = max(contours, key=cv2.contourArea)
+    crop_h, crop_w = mask.shape
+    bx, by, bw, bh = cv2.boundingRect(contour)
     area = cv2.contourArea(contour)
     perimeter = cv2.arcLength(contour, True)
-    if area < crop.shape[0] * crop.shape[1] * .25 or perimeter == 0 or 4 * np.pi * area / perimeter**2 < .45:
+    (_, _), (rect_w, rect_h), _ = cv2.minAreaRect(contour)
+    if rect_w * rect_h > 0 and area / (rect_w * rect_h) > .88:
+        value.update(rgb_mean=None, mask_status='invalid', rgb_method=None,
+                     measurement_reason='Batas jeruk sulit dipisahkan dari latar. Gunakan alas putih polos.')
         return value
-    skin_mask = np.zeros(crop.shape[:2], dtype=np.uint8)
-    cv2.drawContours(skin_mask, [contour], -1, 255, -1)
-    skin_mask = cv2.bitwise_and(skin_mask, mask)
-    blue, green, red, _ = cv2.mean(crop, mask=skin_mask)
-    (_, _), (cw, ch), _ = cv2.minAreaRect(contour)
-    diameter_px = float(max(cw, ch))
+    if bx == 0 or by == 0 or bx + bw == crop_w or by + bh == crop_h:
+        value['measurement_reason'] = 'Batas jeruk terpotong atau menyatu dengan latar. Gunakan alas putih polos dan tampilkan seluruh jeruk.'
+        return value
+
+    if area < box_w * box_h * .25 or perimeter == 0:
+        return value
+    # An attached leaf can leave a deep notch between it and the main body.
+    # A smooth oval still fills its convex hull closely.
+    hull_area = cv2.contourArea(cv2.convexHull(contour))
+    if area < .95 * hull_area or 4 * np.pi * area / perimeter**2 < .45:
+        value['measurement_reason'] = 'Bentuk tepi jeruk meragukan. Singkirkan daun atau benda yang menyentuh jeruk, lalu coba lagi.'
+        return value
     if value['rgb_mean'] is None:
+        skin_mask = np.zeros(mask.shape, dtype=np.uint8)
+        cv2.drawContours(skin_mask, [contour], -1, 255, -1)
+        skin_mask = cv2.bitwise_and(skin_mask, mask)
+        blue, green, red, _ = cv2.mean(crop, mask=skin_mask)
         value.update(rgb_mean=[round(red, 1), round(green, 1), round(blue, 1)], mask_status='valid', rgb_method='validated_skin_contour')
+    diameter_px = float(max(rect_w, rect_h))
     value.update(diameter_px=round(diameter_px, 2), diameter_mask_status='valid')
     if not calibration or calibration.get('geometry') != geometry:
         value['measurement_reason'] = 'Kalibrasi belum ada atau kamera/resolusi berubah.'

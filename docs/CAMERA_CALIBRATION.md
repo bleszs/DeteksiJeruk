@@ -11,12 +11,12 @@ Gunakan [dashboard JerukDeteksi](https://deteksijeruk-cloud.vercel.app) melalui 
 
 ## Menghasilkan estimasi diameter
 
-1. Taruh HP pada penyangga dengan posisi tetap. Siapkan satu jeruk, latar polos, dan cahaya merata. Siapkan penggaris atau acuan dengan panjang yang **diketahui**; letakkan di bidang yang sejajar dengan bagian tengah jeruk, bukan jauh di atas/bawahnya.
+1. Sangga HP agar kamera menghadap lurus ke bawah. Siapkan satu jeruk, alas putih polos, dan cahaya merata. Tandai posisi buah. Ganjal penggaris dengan benda yang stabil hingga tanda pada penggaris kurang lebih setinggi bagian terlebar buah. Jarak penggaris dan bagian terlebar buah ke kamera perlu sedekat mungkin agar skala gambarnya sesuai.
 2. Masuk dengan kode akses. Aktifkan kamera, lalu buka tautan **Atur kalibrasi ukuran** yang berada tepat di bawah nilai diameter.
-3. Letakkan acuan pada area gambar. Tekan **Tandai dua titik acuan**; aplikasi membekukan frame. Sentuh/klik dua ujung ruas acuan yang ingin diukur, misalnya tanda 0 cm dan 5 cm pada penggaris. Gunakan titik yang terlihat jelas.
-4. Isi **Panjang acuan (cm)** dengan panjang sebenarnya ruas tadi. Nilai `5` yang awalnya tampil di formulir hanya contoh isian; ubah jika ruas yang ditandai berbeda. Isi **Catatan posisi kamera** dan sesuaikan batas ukuran kecil/besar bila kelompok punya batas dari sampel.
+3. Letakkan acuan pada area gambar. Tekan **Tandai dua titik acuan** untuk membekukan gambar. Sentuh atau klik dua garis yang terlihat jelas. Ruas yang lebih panjang, misalnya dari tanda 2 cm ke 12 cm, mengurangi pengaruh salah sentuh.
+4. Isi **Panjang acuan (cm)** dengan selisih antara dua tanda. Untuk 2 cm dan 12 cm, isi `10`. Isi **Catatan posisi kamera** dan sesuaikan batas ukuran kecil/besar bila kelompok punya batas dari sampel.
 5. Tekan **Simpan kalibrasi**. Keterangan berubah menjadi **Acuan tersimpan**. Lepaskan acuan tanpa menggeser HP, lalu tekan **Aktifkan kamera** lagi. Tempatkan satu jeruk pada bidang ukur yang sama.
-6. Tunggu hasil YOLO yang stabil. Di **Hasil analisis → Estimasi diameter**, angka seperti `6,42 cm` hanya muncul jika kontur kulit buah dan kalibrasi untuk kamera/resolusi tersebut valid. Nilai ini **estimasi**, bukan pengukuran fisik langsung. Bandingkan dengan penggaris pada jeruk yang sama dan catat selisihnya.
+6. Tunggu hasil YOLO yang stabil. Periksa **Hasil analisis → Estimasi diameter**. Jika hasilnya “Tidak tersedia”, baca pesan di bawah kamera. Untuk masalah pada batas buah, pastikan seluruh jeruk terlihat, gunakan alas putih polos, dan singkirkan daun atau benda yang menyentuh buah. Bandingkan estimasi yang tersedia dengan penggaris pada jeruk yang sama dan catat selisihnya.
 7. Tekan **03 / Catat hasil** satu kali ketika siap. Periksa diameter dan ID pada **Riwayat hasil**. Hanya hasil yang sudah dicatat dikirim ke Blynk. Data lama tanpa kalibrasi tidak berubah menjadi memiliki ukuran.
 8. Di Blynk Console, buka device **Laptop Kelompok**. Dashboard template harus memiliki widget yang terhubung ke datastream **V3: Diameter valid terakhir**, bertipe **Double**, unit **cm**. Tambahkan widget Label/Value dan pilih V3 bila belum ada. Lihat juga **V12: Validitas data** dan waktu/ID hasil agar angka lama di V3 tidak dianggap ukuran buah terbaru. Nilai V3 tidak diperbarui ketika diameter hasil baru tidak valid; jangan mengisi `0` sebagai pengganti.
 

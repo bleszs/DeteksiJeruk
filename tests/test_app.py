@@ -160,6 +160,48 @@ def test_measurement_null_without_valid_calibration_and_excludes_background():
     assert implausible['diameter_cm'] is None
 
 
+@pytest.mark.parametrize(('scene', 'estimated', 'reason'), [
+    ('tight_box', 7.0, None),
+    ('oval', 7.0, None),
+    ('brown_background', None, 'latar'),
+    ('green_rectangle', None, 'latar'),
+    ('clipped_fruit', None, 'terpotong'),
+    ('attached_leaf', None, 'daun'),
+])
+def test_diameter_uses_whole_fruit_and_rejects_ambiguous_outlines(scene, estimated, reason):
+    geometry = 'test-camera:480x480'
+    calibration = {'id': 'test', 'geometry': geometry, 'pixels_per_cm': 40,
+                   'small_cm': 6, 'large_cm': 8}
+    background = '#c19158' if scene == 'brown_background' else 'white'
+    picture = Image.new('RGB', (480, 480), background)
+    draw = ImageDraw.Draw(picture)
+    bbox = (86, 86, 394, 394)
+    fruit = (100, 100, 380, 380)
+    if scene == 'tight_box':
+        bbox = (111, 111, 369, 369)
+    elif scene == 'oval':
+        fruit = (100, 132, 380, 348)
+    elif scene == 'clipped_fruit':
+        fruit = (-24, 100, 256, 380)
+        bbox = (0, 86, 270, 394)
+    elif scene == 'green_rectangle':
+        draw.rectangle((95, 95, 385, 385), fill='#497a24')
+    elif scene == 'attached_leaf':
+        draw.ellipse((350, 225, 446, 251), fill='#37802e')
+        bbox = (86, 86, 447, 394)
+    draw.ellipse(fruit, fill='#ee8c00')
+    output = BytesIO()
+    picture.save(output, format='JPEG', quality=90)
+    result = measure(decode_image(output.getvalue(), 16_000_000), bbox, calibration, geometry)
+    if estimated is not None:
+        assert result['diameter_cm'] == pytest.approx(estimated, abs=.10)
+        assert result['diameter_mask_status'] == 'valid'
+    else:
+        assert result['diameter_mask_status'] == 'invalid'
+        assert result['diameter_cm'] is result['size_class'] is result['diameter_px'] is None
+        assert reason in result['measurement_reason']
+
+
 def test_invalid_files_and_missing_values(setup):
     _,client,_=setup
     assert client.post('/api/analyze',files={'file':('fake.jpg',b'not an image','image/jpeg')}).status_code==422
