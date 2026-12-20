@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#eeeae2">
   <meta name="description" content="Deteksi warna kulit, estimasi diameter, dan catat hasil sortir jeruk.">
   <title>JerukDeteksi — Ringkasan sortir</title>
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/jeruk-logo.png" type="image/png">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/dashboard.css">
   <script src="/static/dashboard.js" defer></script>
@@ -16,24 +16,29 @@
   <a class="skip-link" href="#main">Lewati ke konten</a>
 
   <aside class="sidebar">
-    <a class="brand" href="/" aria-label="JerukDeteksi beranda">
-      <span class="brand-emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 12C8 7 3 17 8 28s20 11 25 0-1-21-13-16Z"/><path d="M20 12c0-7 6-9 12-8-1 6-5 8-12 8Z"/></svg></span>
-      <span class="brand-copy"><span>Jeruk<span class="brand-light">Deteksi</span></span><small>Dasbor penyortiran</small></span>
-    </a>
-    <nav aria-label="Navigasi utama">
-      <button class="nav-item active" type="button" data-view="dashboard" aria-current="page">
+    <div class="sidebar-header">
+      <a class="brand" href="/" aria-label="JerukDeteksi beranda">
+        <span class="brand-emblem"><img src="/static/jeruk-logo.png" alt="" width="42" height="42"></span>
+        <span class="brand-copy"><span>Jeruk<span class="brand-light">Deteksi</span></span><small>Dasbor penyortiran</small></span>
+      </a>
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="primary-navigation" aria-expanded="true" aria-label="Ciutkan menu samping" title="Ciutkan menu samping">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-11-3 3 3 3"/></svg>
+      </button>
+    </div>
+    <nav aria-label="Navigasi utama" id="primary-navigation">
+      <button class="nav-item active" type="button" data-view="dashboard" aria-label="Ringkasan" aria-current="page">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/></svg><span>Ringkasan</span>
       </button>
-      <button class="nav-item" type="button" data-view="measure">
+      <button class="nav-item" type="button" data-view="measure" aria-label="Deteksi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></svg><span>Deteksi</span>
       </button>
-      <button class="nav-item" type="button" data-view="dataset">
+      <button class="nav-item" type="button" data-view="dataset" aria-label="Koleksi foto">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7m-3.5-3.5v7"/></svg><span>Koleksi foto</span>
       </button>
-      <button class="nav-item" type="button" data-view="history">
+      <button class="nav-item" type="button" data-view="history" aria-label="Riwayat">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h14v18H7M3 7h14M3 12h14M3 17h14"/></svg><span>Riwayat</span>
       </button>
-      <button class="nav-item" type="button" data-view="guide">
+      <button class="nav-item" type="button" data-view="guide" aria-label="Panduan">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v16h-7l-2 1-2-1H3Z M12 6v15"/></svg><span>Panduan</span>
       </button>
     </nav>
@@ -211,10 +216,11 @@
             </section>
 
             <details class="calibration panel" id="calibration-panel">
-              <summary><span>Kalibrasi ukuran</span><span class="calibration-badge" id="calibration-badge">Belum diatur</span></summary>
+              <summary><span>Kalibrasi ukuran</span><span class="calibration-badge" id="calibration-badge">Memeriksa acuan</span></summary>
               <div class="details-body">
-                <p>Sangga HP dan ganjal penggaris hingga setinggi bagian terlebar jeruk. Tandai dua garis yang mudah dibaca.</p>
+                <p id="calibration-setup">Sangga HP dan letakkan penggaris setinggi bagian terlebar jeruk. Acuan diperlukan untuk mengubah lebar gambar menjadi cm.</p>
                 <p id="calibration-scale" class="fine-print" hidden></p>
+                <button class="button secondary full" id="calibration-camera" type="button" hidden>Aktifkan kamera untuk kalibrasi</button>
                 <button class="button secondary full" id="mark-reference" type="button" disabled>Tandai dua titik acuan</button>
                 <button class="button text-button" id="check-scale" type="button" hidden>Periksa skala dengan penggaris</button>
                 <p id="reference-status" class="fine-print" role="status">Aktifkan kamera dan masuk untuk menandai acuan.</p>

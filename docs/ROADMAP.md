@@ -2,6 +2,12 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Menu samping, logo jeruk, dan status acuan
+
+- [x] Tambahkan tombol ciutkan/buka menu laptop dengan pilihan tersimpan di browser. Ikon tetap dapat digunakan saat menu ringkas. Ganti logo dan ikon tab dengan gambar OpenMoji berlisensi CC BY-SA 4.0.
+- [x] Pemeriksaan server menunjukkan profil kamera belum ada. Panel membedakan sesi belum masuk, acuan belum disimpan, dan acuan berbeda. Tombol kamera tersedia dari panel setelah masuk.
+- [x] Build web dan dua tes proxy lulus. Chrome pada enam ukuran memeriksa navigasi, logo, menu saat dimuat ulang, dan akses kamera dari panel. Alur simpan dan periksa acuan lulus dengan kamera sintetis dan API uji terisolasi.
+
 ## Ringkasan analitik web (D019)
 
 - [x] Halaman awal menampilkan total, tiga kelas warna, komposisi termasuk penolakan, aktivitas 7/30 hari dalam WIB, dan detail hasil terakhir. Tombol **Mulai deteksi** membuka halaman kamera.

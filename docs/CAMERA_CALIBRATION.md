@@ -13,8 +13,10 @@ Setelah masuk, kamera mengirim gambar untuk dianalisis secara otomatis. Arahkan 
 
 ## Menghasilkan estimasi diameter
 
+Status **Acuan belum disimpan** berarti server belum memiliki skala penggaris yang dibuat di dashboard. Foto di chat dapat digunakan untuk mengestimasi ukuran buah pada foto tersebut. Kamera langsung membutuhkan acuan dari posisi kameranya sendiri. Deteksi warna tersedia tanpa kalibrasi.
+
 1. Sangga HP agar kamera menghadap lurus ke bawah. Siapkan satu jeruk, alas putih polos, dan cahaya merata. Tandai posisi buah. Ganjal penggaris dengan benda yang stabil hingga tanda pada penggaris kurang lebih setinggi bagian terlebar buah. Jarak penggaris dan bagian terlebar buah ke kamera perlu sedekat mungkin agar skala gambarnya sesuai.
-2. Masuk dengan kode akses. Aktifkan kamera, lalu buka tautan **Atur kalibrasi ukuran** yang berada tepat di bawah nilai diameter.
+2. Masuk dengan kode akses. Buka tautan **Atur kalibrasi ukuran** di bawah nilai diameter. Jika belum ada gambar, tekan **Aktifkan kamera untuk kalibrasi**.
 3. Letakkan acuan pada area gambar. Tekan **Tandai dua titik acuan** untuk membekukan gambar. Sentuh atau klik dua garis yang terlihat jelas. Ruas yang lebih panjang, misalnya dari tanda 2 cm ke 12 cm, mengurangi pengaruh salah sentuh.
 4. Tekan **Isi jarak antara dua tanda**, lalu isi **Jarak dua tanda (cm)**. Untuk 2 cm dan 12 cm, isi `10`. Isi **Catatan posisi kamera**. Jika perlu menyesuaikan kategori ukuran, buka **Koordinat dan batas ukuran**.
 5. Periksa pratinjau skala dalam **px/cm**, lalu tekan **Simpan kalibrasi**. Keterangan berubah menjadi **Acuan tersimpan**. Foto unggahan hanya bisa memakai skala yang dibuat pada foto itu. Untuk pengukuran dari kamera, tandai acuan dari tangkapan kamera.

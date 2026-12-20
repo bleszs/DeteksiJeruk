@@ -12,6 +12,25 @@ const titles = {dashboard:['Ringkasan','Ringkasan sortir jeruk','Pantau hasil de
   history:['Riwayat','Riwayat pengukuran','Lihat hasil per buah, status Blynk, dan ekspor CSV.'],
   guide:['Panduan','Panduan penggunaan','Siapkan kamera, atur skala, lalu catat hasil.']};
 
+const sidebarToggle=$('sidebar-toggle');
+const sidebarPreference='jeruk-sidebar-collapsed';
+function setSidebarCollapsed(collapsed){
+  document.body.classList.toggle('sidebar-collapsed',collapsed);
+  const label=collapsed?'Buka menu samping':'Ciutkan menu samping';
+  sidebarToggle.setAttribute('aria-expanded',String(!collapsed));
+  sidebarToggle.setAttribute('aria-label',label);
+  sidebarToggle.title=label;
+  document.querySelectorAll('#primary-navigation button').forEach(button=>{
+    if(collapsed)button.title=button.getAttribute('aria-label');else button.removeAttribute('title');
+  });
+}
+try{setSidebarCollapsed(localStorage.getItem(sidebarPreference)==='true');}catch{}
+sidebarToggle.addEventListener('click',()=>{
+  const collapsed=sidebarToggle.getAttribute('aria-expanded')==='true';
+  setSidebarCollapsed(collapsed);
+  try{localStorage.setItem(sidebarPreference,String(collapsed));}catch{}
+});
+
 function message(text, success=false) {
   const box=$('global-message'); box.textContent=text; box.hidden=!text; box.classList.toggle('success',success);
 }
@@ -96,6 +115,10 @@ function updateControls(){
   $('auto-option').hidden=!state.paired || !state.ready || !state.stream || state.marking;
   $('auto-mode').disabled=!state.paired || !state.ready || !state.stream;
   $('mark-reference').disabled=!state.paired || !hasFrame || state.savingCalibration;
+  $('mark-reference').hidden=!state.paired || !hasFrame;
+  $('calibration-camera').hidden=!state.paired || hasFrame;
+  $('calibration-camera').disabled=state.cameraStarting;
+  $('reference-status').hidden=!state.paired || !hasFrame;
   $('calibration-form').hidden=!calibrating;
   $('save-calibration').disabled=!state.paired || state.points.length!==2 || state.savingCalibration || state.checkingScale;
   $('save-calibration').hidden=state.checkingScale;
@@ -121,10 +144,15 @@ function activeCalibration(){
 function updateCalibrationReadout(){
   const saved=state.paired?state.calibration:null;
   const active=activeCalibration();
-  const sameSource=!geometry() || !!active;
-  setReadout('calibration-badge',!saved?'Belum diatur':sameSource?'Acuan tersimpan':'Acuan berbeda');
+  const source=geometry();
+  const sameSource=!source || !!active;
+  const unavailable=state.connectionFailed?'Server belum terhubung':state.sessionChecked?'Masuk untuk melihat':'Memeriksa acuan';
+  const badgeText=!state.paired?unavailable:!saved?'Acuan belum disimpan':sameSource?'Acuan tersimpan':'Acuan berbeda';
+  setReadout('calibration-badge',badgeText);
   $('calibration-badge').dataset.state=!saved?'unset':sameSource?'ready':'mismatch';
-  setReadout('diameter-help',!saved?'Atur kalibrasi untuk melihat diameter dalam cm. Warna bisa dideteksi tanpa kalibrasi.':!sameSource?
+  setReadout('calibration-setup',!state.paired?'Masuk untuk memeriksa atau menyimpan acuan penggaris. Kalibrasi hanya diperlukan untuk diameter dalam cm.':
+    'Sangga HP dan letakkan penggaris setinggi bagian terlebar jeruk. Tandai dua garis dan isi jaraknya dalam cm.');
+  setReadout('diameter-help',!state.paired?'Masuk untuk melihat status acuan.':!saved?'Simpan acuan penggaris untuk diameter cm. Deteksi warna bisa langsung digunakan.':!sameSource?
     'Kamera atau foto ini memerlukan kalibrasi ulang untuk membaca cm.':
     state.current?.measurement_reason || 'Pertahankan posisi kamera dan bidang ukur yang dipakai saat kalibrasi.');
   $('check-scale').hidden=!active;
@@ -332,6 +360,10 @@ $('start-camera').addEventListener('click',async()=>{
   finally{state.cameraStarting=false;updateControls();analyzeLive();}
 });
 $('stop-camera').addEventListener('click',()=>{stopCamera();$('start-camera').focus({preventScroll:true});});
+$('calibration-camera').addEventListener('click',()=>{
+  $('start-camera').focus();
+  $('start-camera').click();
+});
 $('camera-login').addEventListener('click',event=>{event.preventDefault();$('pair-code').focus();});
 $('calibration-shortcut').addEventListener('click',event=>{
   event.preventDefault();
@@ -601,7 +633,7 @@ async function loadHistory(){
 }
 $('history-prev').addEventListener('click',()=>{state.page=Math.max(0,state.page-1);loadHistory().catch(error=>message(error.message));});
 $('history-next').addEventListener('click',()=>{state.page++;loadHistory().catch(error=>message(error.message));});
-window.addEventListener('resize',()=>drawOverlay(state.current?.bbox));
+new ResizeObserver(()=>drawOverlay(state.current?.bbox)).observe($('viewport'));
 $('video').addEventListener('resize',()=>{
   const video=$('video');
   if(!state.stream || !video.videoWidth)return;

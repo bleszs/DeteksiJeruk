@@ -17,7 +17,8 @@
 .brand { gap: 11px; letter-spacing: -.035em; }
 .brand-copy { display: grid; line-height: 1.22; }
 .brand-copy small { margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 0; }
-.brand-emblem { width: 38px; height: 38px; border: 1px solid #e1cbb5; background: #f7e9d7; }
+.brand-emblem { width: 39px; height: 39px; border: 1px solid #e1cbb5; background: #f7e9d7; }
+.sidebar-toggle { display: none; }
 .sidebar nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .nav-item { font-size: 11px; }
 .nav-item.active { color: #155a4f; background: #e3e7dc; border-color: #c6cfc0; box-shadow: var(--inset); }
@@ -106,11 +107,22 @@
   .distribution { gap: 21px; padding: 19px; }
 }
 @media (min-width: 1024px) {
+  .sidebar-collapsed { --rail-width: 88px; }
   .sidebar { top: 16px; height: calc(100dvh - 32px); margin: 16px 0 16px 16px; padding: 15px 12px; border: 1px solid #fffaf0; border-radius: 23px; box-shadow: var(--raised); }
+  .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .sidebar-header .brand { min-width: 0; gap: 7px; padding: 5px 2px; font-size: 17px; }
+  .sidebar-toggle { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border: 1px solid #d8cfc2; border-radius: 11px; background: #f8f3ea; color: #155a4f; }
+  .sidebar-toggle:hover { background: #e3e7dc; }
+  .sidebar-toggle[aria-expanded='false'] svg { transform: scaleX(-1); }
   .sidebar nav { gap: 9px; padding-top: 24px; }
   .nav-item { font-size: 13px; min-height: 47px; background: #f3efe7; box-shadow: 2px 3px 7px #49392717; }
   .nav-item svg { width: 23px; height: 23px; padding: 2px; }
   .sidebar-note { border-color: var(--line); }
+  .sidebar-collapsed .sidebar { padding-inline: 7px; }
+  .sidebar-collapsed .sidebar-header { flex-direction: column; gap: 6px; }
+  .sidebar-collapsed .sidebar nav { padding-top: 16px; }
+  .sidebar-collapsed .brand-copy, .sidebar-collapsed .nav-item > span, .sidebar-collapsed .sidebar-note { display: none; }
+  .sidebar-collapsed .nav-item { justify-content: center; padding-inline: 0; }
   .metric-grid { gap: 18px; margin-bottom: 20px; }
   .metric { min-height: 132px; padding: 20px; }
   .metric dt { font-size: 14px; }
