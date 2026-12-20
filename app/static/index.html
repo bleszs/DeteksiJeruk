@@ -83,7 +83,7 @@
 
       <section class="view" id="view-dashboard" aria-labelledby="page-title">
         <dl class="metric-grid" aria-label="Jumlah hasil tersimpan">
-          <div class="metric metric-total"><dt>Total tercatat</dt><dd id="dash-total">—</dd><dd class="metric-caption">Termasuk hasil ditolak</dd></div>
+          <div class="metric metric-total"><dt>Total tercatat</dt><dd id="dash-total">—</dd><dd class="metric-caption" id="dash-sources">Termasuk hasil ditolak</dd></div>
           <div class="metric metric-green"><dt>Mentah</dt><dd id="dash-mentah">—</dd><dd class="metric-caption">Hijau dominan</dd></div>
           <div class="metric metric-yellow"><dt>Setengah matang</dt><dd id="dash-setengah_matang">—</dd><dd class="metric-caption">Hijau bercampur kuning</dd></div>
           <div class="metric metric-orange"><dt>Matang</dt><dd id="dash-matang">—</dd><dd class="metric-caption">Oranye dominan</dd></div>
@@ -203,6 +203,7 @@
                 <a class="calibration-shortcut" id="calibration-shortcut" href="#calibration-panel">Atur kalibrasi ukuran <span aria-hidden="true">↘</span></a>
                 <p class="fine-print" id="diameter-help">Atur kalibrasi untuk melihat diameter dalam cm.</p>
                 <button class="button primary full" id="commit-button" type="button" disabled>Catat hasil</button>
+                <button class="button secondary full" id="review-frame" type="button" hidden>Hasil kurang pas? Tinjau foto</button>
                 <p class="save-feedback" id="save-feedback" role="status" hidden></p>
                 <p class="field-error" id="result-error" role="alert" hidden></p>
               </div>
@@ -266,6 +267,7 @@
 
         <section class="sorting-section" aria-labelledby="sorting-title">
           <div class="section-heading"><h2 id="sorting-title">Ringkasan sortir</h2><span class="mode-label">Simulasi</span></div>
+            <p class="fine-print" id="sort-sources"></p>
           <div class="bins">
             <div class="bin green" data-bin="mentah"><span class="bin-swatch" aria-hidden="true"></span><div><h3>Mentah</h3><p>Hijau dominan</p></div><strong id="count-mentah">—</strong></div>
             <div class="bin yellow" data-bin="setengah_matang"><span class="bin-swatch" aria-hidden="true"></span><div><h3>Setengah matang</h3><p>Kuning bercampur hijau</p></div><strong id="count-setengah_matang">—</strong></div>
@@ -282,14 +284,15 @@
         <div class="split-content">
           <section class="panel padded">
             <h2>Simpan foto</h2>
-            <p>Pilih label untuk gambar yang dibuka di Pengukuran. Foto disimpan di laptop.</p>
+              <p>Pilih label sesuai warna kulit yang kamu lihat. Periksa foto sebelum menyimpan. Foto akan disimpan di laptop dalam mode lokal atau di penyimpanan privat dalam mode cloud.</p>
+              <img id="capture-preview" hidden alt="Foto yang akan disimpan untuk ditinjau">
             <div id="capture-source" class="capture-source">
               <p id="capture-source-status">Belum ada gambar untuk disimpan.</p>
               <button type="button" class="button secondary" data-open-view="measure">Buka Pengukuran</button>
             </div>
             <form id="capture-form">
               <label for="capture-class">Label manual</label>
-              <select id="capture-class"><option value="0">Mentah · hijau</option><option value="1">Setengah matang · kuning-hijau</option><option value="2">Matang · oranye</option></select>
+              <select id="capture-class" required><option value="">Pilih warna kulit</option><option value="0">Mentah · hijau</option><option value="1">Setengah matang · kuning-hijau</option><option value="2">Matang · oranye</option></select>
               <label for="fruit-id">ID buah</label><input id="fruit-id" placeholder="Contoh: jeruk-001" maxlength="60" required>
               <label for="capture-note">Catatan (opsional)</label><input id="capture-note" maxlength="300" placeholder="Cahaya atau kondisi buah">
               <button class="button primary" type="submit" disabled>Simpan gambar saat ini</button>
@@ -313,8 +316,8 @@
           <div class="panel-heading"><h2 id="history-title">Catatan pengukuran</h2><a class="button secondary" id="export-csv" href="/api/events.csv" aria-disabled="true">Ekspor CSV</a></div>
           <div class="table-wrap" role="region" aria-label="Tabel hasil pengukuran" tabindex="0">
             <table>
-              <thead><tr><th scope="col">Waktu</th><th scope="col">Kategori</th><th scope="col">Skor model</th><th scope="col">Diameter</th><th scope="col">Blynk</th></tr></thead>
-              <tbody id="history-body"><tr><td colspan="5" class="table-empty">Masuk untuk melihat riwayat.</td></tr></tbody>
+              <thead><tr><th scope="col">Waktu</th><th scope="col">Sumber</th><th scope="col">Kategori</th><th scope="col">Skor model</th><th scope="col">Diameter</th><th scope="col">Blynk</th></tr></thead>
+              <tbody id="history-body"><tr><td colspan="6" class="table-empty">Masuk untuk melihat riwayat.</td></tr></tbody>
             </table>
           </div>
           <div class="pagination"><button class="button text-button" id="history-prev" type="button" disabled>Sebelumnya</button><span id="history-page">Halaman 1</span><button class="button text-button" id="history-next" type="button" disabled>Berikutnya</button></div>

@@ -51,7 +51,7 @@ const Dashboard = (() => {
     get('recent-details').hidden = !event;
     const when = event && new Date(event.committed_at);
     setText('recent-status', !event ? unavailable || 'Belum ada hasil tersimpan.' :
-      Number.isFinite(when.getTime()) ? `${recentDate.format(when)} WIB` : 'Waktu tidak tersedia');
+      Number.isFinite(when.getTime()) ? `${recentDate.format(when)} WIB · ${sourceLabel(event)}` : 'Waktu tidak tersedia');
     if (!event) return;
     setText('recent-class', categories[event.class_name] || categories.tolak);
     setText('recent-diameter', Number.isFinite(event.diameter_cm) ? `${number.format(event.diameter_cm)} cm` : 'Tidak tersedia');
@@ -141,12 +141,24 @@ const Dashboard = (() => {
     drawChart();
   }
 
+  function sources(summary) {
+    if(!Number.isInteger(summary.camera_count))return 'Termasuk hasil ditolak';
+    const uploads=summary.total-summary.camera_count-summary.public_photos;
+    return `${summary.camera_count} kamera · ${summary.public_photos} foto publik`+(uploads?` · ${uploads} unggahan`:'');
+  }
+
+  function sourceLabel(event) {
+    if(event.sample_id)return 'Foto publik '+event.sample_id;
+    return event.source==='camera' || event.geometry?.startsWith('camera:')?'Kamera':'Unggahan';
+  }
+
   function update(data, cloud) {
     payload = data;
     unavailable = '';
     get('dashboard-retry').hidden = true;
     const { counts, total } = data.summary;
     setText('dash-total', number.format(total));
+    setText('dash-sources', sources(data.summary));
     for (const name of ['mentah', 'setengah_matang', 'matang']) setText(`dash-${name}`, number.format(counts[name]));
     showDistribution(counts, total);
     showRecent(data.events[0], cloud);
@@ -159,6 +171,7 @@ const Dashboard = (() => {
     payload = null;
     for (const name of ['total', 'mentah', 'setengah_matang', 'matang']) setText(`dash-${name}`, '—');
     get('dashboard-retry').hidden = !retry;
+    setText('dash-sources', 'Termasuk hasil ditolak');
     showDistribution(null, 0);
     showRecent(null, {});
     showActivity();
@@ -168,5 +181,5 @@ const Dashboard = (() => {
   new ResizeObserver(drawChart).observe(canvas);
   reset('Masuk untuk melihat hasil tersimpan.');
 
-  return { update, reset };
+  return { update, reset, sources, sourceLabel };
 })();

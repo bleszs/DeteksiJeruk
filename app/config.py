@@ -25,6 +25,8 @@ class Settings:
     model_path: Path = field(default_factory=lambda: Path(os.getenv('JERUK_MODEL_PATH', str(ROOT / 'models/best.pt'))))
     device: str = field(default_factory=lambda: os.getenv('JERUK_DEVICE', 'cpu'))
     confidence: float = 0.50
+    # Opt-in for the isolated camera trial. Never relabel a YOLO result from RGB.
+    check_green_color: bool = False
     image_size: int = 640
     stable_frames: int = 3
     empty_frames: int = 3

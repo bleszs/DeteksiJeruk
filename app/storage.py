@@ -9,6 +9,8 @@ import sqlite3
 import time
 import uuid
 
+from app.public_samples import PUBLIC_SAMPLES
+
 
 def utcnow():
     return datetime.now(timezone.utc).isoformat()
@@ -109,21 +111,27 @@ class Store:
         result = []
         for row in rows:
             value = json.loads(row['payload'])
+            value.setdefault('source', 'camera' if value.get('geometry', '').startswith('camera:') else 'upload')
             value.update(sequence=row['sequence'], cloud_status='synced' if row['sequence'] <= synced else 'pending')
             result.append(value)
         return result
 
     def summary(self):
         with self.connect() as db:
-            row = db.execute('''SELECT COUNT(*) total,
+            geometry = "CAST(payload AS jsonb)->>'geometry'" if self.database_url else "json_extract(payload, '$.geometry')"
+            row = db.execute(f'''SELECT COUNT(*) total,
+                (SELECT COUNT(*) FROM settings WHERE substr(key,1,7)='sample:') public_photos,
+                COUNT(CASE WHEN ({geometry}) LIKE ? THEN 1 END) camera_count,
                 COUNT(CASE WHEN class_name='mentah' THEN 1 END) mentah,
                 COUNT(CASE WHEN class_name='setengah_matang' THEN 1 END) setengah_matang,
                 COUNT(CASE WHEN class_name='matang' THEN 1 END) matang,
                 COUNT(CASE WHEN class_name IS NULL THEN 1 END) tolak,
                 COALESCE(SUM(CASE WHEN sequence>CAST(COALESCE((SELECT value FROM settings WHERE key='synced_sequence'),'0') AS BIGINT) THEN 1 ELSE 0 END),0) pending,
-                (SELECT value FROM settings WHERE key='session_id') session_id FROM events''').fetchone()
+                (SELECT value FROM settings WHERE key='session_id') session_id FROM events''',
+                ('camera:%',)).fetchone()
         return {'counts': {k: row[k] for k in ['mentah', 'setengah_matang', 'matang', 'tolak']},
-                'total': row['total'], 'pending': row['pending'], 'session_id': row['session_id']}
+                'total': row['total'], 'pending': row['pending'], 'session_id': row['session_id'],
+                'public_photos': row['public_photos'], 'camera_count': row['camera_count']}
 
     def sync_state(self):
         with self.connect() as db:
@@ -146,7 +154,14 @@ class Store:
             if payload.get('status') not in {'detected', 'rejected'} or not payload.get('ready_to_commit'):
                 raise Conflict('Hasil belum stabil atau tidak dapat dicatat.')
             gate = json.loads(self.read_setting(db, 'gate'))
-            if gate.get('state') == 'WAIT_REMOVAL' or gate.get('analysis_id') != analysis_id:
+            sample = payload.get('sample_id')
+            if sample:
+                digest = payload.get('sample_sha256')
+                if PUBLIC_SAMPLES.get(digest) != sample or payload['status'] != 'detected':
+                    raise Conflict('Foto uji belum valid.')
+                if self.read_setting(db, 'sample:' + digest):
+                    raise Conflict(f'Foto publik {sample} sudah tercatat.')
+            elif gate.get('state') == 'WAIT_REMOVAL' or gate.get('analysis_id') != analysis_id:
                 raise Conflict('Angkat jeruk sebelum pengukuran berikutnya.')
             if payload.get('calibration_id'):
                 raw = self.read_setting(db, 'calibration')
@@ -158,7 +173,10 @@ class Store:
             cur = db.execute('INSERT INTO events(event_id,analysis_id,session_id,class_name,committed_at,payload) VALUES (?,?,?,?,?,?)',
                              (event_id, analysis_id, payload['session_id'], payload['class_name'], payload['committed_at'], json.dumps(payload)))
             db.execute('UPDATE analyses SET committed=1 WHERE id=?', (analysis_id,))
-            self.write_setting(db, 'gate', json.dumps({'state': 'WAIT_REMOVAL', 'empty': 0}))
+            if sample:
+                self.write_setting(db, 'sample:' + digest, event_id)
+            else:
+                self.write_setting(db, 'gate', json.dumps({'state': 'WAIT_REMOVAL', 'empty': 0}))
             return payload | {'sequence': cur.lastrowid}
 
     def cloud_snapshot(self):
@@ -171,5 +189,6 @@ class Store:
             counts = {r['class_name'] or 'tolak': r['n'] for r in db.execute(
                 'SELECT class_name,COUNT(*) n FROM events GROUP BY class_name')}
             payload = json.loads(row['payload']) | {'sequence': row['sequence']}
+            payload['public_photos'] = db.execute("SELECT COUNT(*) FROM settings WHERE substr(key,1,7)='sample:'").fetchone()[0]
             return payload, {name: counts.get(name, 0) for name in ['mentah', 'setengah_matang', 'matang', 'tolak']}
 

@@ -22,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.cloud import BlynkSync
+from app.public_samples import PUBLIC_SAMPLES
 from app.config import CLASSES, ROOT, Settings
 from app.storage import Conflict, Store, utcnow
 from app.vision import Detector, decode_image, measure
@@ -151,7 +152,7 @@ def create_app(settings=None, detector=None):
         if len(data) > cfg.max_image_bytes:
             raise HTTPException(413, f'Gambar maksimal {cfg.max_image_bytes//1024//1024} MB.')
         try:
-            return decode_image(data, cfg.max_pixels)
+            return decode_image(data, cfg.max_pixels), hashlib.sha256(data).hexdigest()
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
 
@@ -231,12 +232,20 @@ def create_app(settings=None, detector=None):
     @app.post('/api/analyze')
     def analyze(file: UploadFile = File(...), camera_key: str = Form('upload', max_length=100),
                 captured_at: str = Form('', max_length=60), identity=Depends(client)):
-        image = read_upload(file)
+        image, digest = read_upload(file)
+        sample = PUBLIC_SAMPLES.get(digest)
+        source = 'public_photo' if sample else ('camera' if camera_key.startswith('camera:') else 'upload')
+        if sample:
+            camera_key = f'upload:public:{sample}'
+        observer = (identity, sample)
         h, w = image.shape[:2]
         geometry = f'{camera_key}:{w}x{h}'
         frame_id = str(uuid.uuid4())
-        base = {'frame_id': frame_id, 'captured_at': captured_at or utcnow(), 'image_width': w, 'image_height': h,
+        base = {'frame_id': frame_id, 'source': source, 'sample_id': sample,
+                'captured_at': captured_at or utcnow(), 'image_width': w, 'image_height': h,
                 'geometry': geometry, 'ready_to_commit': False}
+        if sample:
+            base['sample_sha256'] = digest
         with lock:
             if not vision.health()['ready']:
                 return base | {'status': 'model_not_ready', 'message': vision.health()['reason']}
@@ -248,17 +257,18 @@ def create_app(settings=None, detector=None):
             roi = [.10*w, .10*h, .90*w, .90*h]
             valid = [d for d in detections if roi[0] <= (d['bbox'][0]+d['bbox'][2])/2 <= roi[2]
                      and roi[1] <= (d['bbox'][1]+d['bbox'][3])/2 <= roi[3]]
-            gate = json.loads(store.setting('gate'))
+            # Identified files have a separate one-per-hash lock. Never reset the physical camera gate.
+            gate = {'state': 'WAITING'} if sample else json.loads(store.setting('gate'))
             now = time.monotonic()
             if not valid:
-                observed.pop(identity, None)
+                observed.pop(observer, None)
                 # Object elsewhere in the picture is not proof that it was removed.
                 if not detections and gate['state'] == 'WAIT_REMOVAL':
                     gate['empty'] = gate.get('empty', 0) + 1
                     if gate['empty'] >= cfg.empty_frames:
                         gate = {'state': 'WAITING', 'empty': 0}
                     store.set_setting('gate', json.dumps(gate))
-                elif gate['state'] != 'WAIT_REMOVAL':
+                elif not sample and gate['state'] != 'WAIT_REMOVAL':
                     store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
                 return base | {'status': 'no_object', 'message': 'Letakkan satu jeruk di area ukur.', 'gate': gate['state']}
             if gate['state'] == 'WAIT_REMOVAL':
@@ -266,21 +276,33 @@ def create_app(settings=None, detector=None):
                 store.set_setting('gate', json.dumps(gate))
                 return base | {'status': 'wait_removal', 'message': 'Hasil sudah dicatat. Angkat jeruk hingga area kosong.'}
             if len(detections) != 1 or len(valid) != 1:
-                observed.pop(identity, None)
-                store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
+                observed.pop(observer, None)
+                if not sample:
+                    store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
                 return base | {'status': 'multiple_objects', 'message': 'Gunakan satu jeruk pada satu waktu.'}
             detection = valid[0]
             if detection['class_id'] not in CLASSES:
                 raise HTTPException(503, 'Model mengembalikan kelas di luar konfigurasi proyek.')
-            previous = observed.get(identity)
+            previous = observed.get(observer)
             accepted = detection['confidence'] >= cfg.confidence
             stable = previous and previous['class_id'] == detection['class_id'] and previous['accepted'] == accepted and previous['geometry'] == geometry and overlap(previous['bbox'], detection['bbox']) >= .65 and now-previous['last'] < cfg.observation_gap_seconds
             observation = {'class_id': detection['class_id'], 'bbox': detection['bbox'], 'geometry': geometry,
                            'count': previous['count']+1 if stable else 1,
                            'since': previous['since'] if stable else now, 'last': now, 'accepted': accepted}
-            observed[identity] = observation
-            raw = store.setting('calibration')
+            observed[observer] = observation
+            raw = None if sample else store.setting('calibration')
             measurements = measure(image, detection['bbox'], json.loads(raw) if raw else None, geometry)
+            if cfg.check_green_color and accepted and detection['class_id'] == 0 and measurements['rgb_mean']:
+                red, green, blue = measurements['rgb_mean']
+                # Experimental veto for strongly red/orange samples, including possible hand occlusion.
+                if red > 1.5 * green and green > 1.15 * blue and red - blue > 40:
+                    observed.pop(observer, None)
+                    if not sample:
+                        store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
+                    return base | {'status': 'color_conflict', 'raw_class_id': 0,
+                                   'bbox': detection['bbox'], 'rgb_mean': measurements['rgb_mean'],
+                                   'message': 'Model membaca mentah, tetapi warna tengah tampak kemerahan. '
+                                              'Letakkan jeruk di alas putih, jauhkan tangan dan ulangi dengan cahaya merata.'}
             payload = base | detection | measurements | {'status': 'detected', 'class_name': CLASSES[detection['class_id']],
                        'model_version': vision.version, 'model_sha256': vision.sha256,
                        'inference_ms': round((time.perf_counter()-started)*1000, 1),
@@ -292,6 +314,13 @@ def create_app(settings=None, detector=None):
                                rejection_reason='confidence_below_threshold')
             else:
                 payload.update(decision_status='accepted', rejection_reason=None)
+            if sample:
+                payload['already_recorded'] = bool(store.setting('sample:' + digest))
+                if payload['already_recorded'] or not accepted:
+                    payload['ready_to_commit'] = False
+                if not payload['ready_to_commit']:
+                    return payload
+                return payload | {'analysis_id': store.save_analysis(identity, payload)}
             analysis_id = store.save_analysis(identity, payload)
             if payload['ready_to_commit']:
                 store.set_setting('gate', json.dumps({'state': 'OBSERVING', 'analysis_id': analysis_id, 'empty': 0}))
@@ -317,7 +346,8 @@ def create_app(settings=None, detector=None):
     def export_csv(identity=Depends(client)):
         keys = ['sequence', 'event_id', 'session_id', 'captured_at', 'committed_at', 'class_name', 'confidence', 'decision_status', 'rejection_reason',
                 'rgb_mean', 'rgb_method', 'diameter_mask_status', 'diameter_cm', 'size_class', 'virtual_bin', 'simulated_servo_angle_deg', 'actuator_mode',
-                'model_version', 'model_sha256', 'calibration_id', 'frame_id', 'cloud_status']
+                'model_version', 'model_sha256', 'calibration_id', 'frame_id', 'cloud_status',
+                'source', 'sample_id', 'sample_sha256']
         output = StringIO(newline='')
         writer = csv.DictWriter(output, fieldnames=keys, extrasaction='ignore')
         writer.writeheader()
@@ -363,7 +393,7 @@ def create_app(settings=None, detector=None):
                 note: str = Form('', max_length=300), identity=Depends(client)):
         if class_id not in CLASSES:
             raise HTTPException(422, 'Label harus salah satu dari tiga kelas proyek.')
-        image = read_upload(file)
+        image, _ = read_upload(file)
         capture_id = str(uuid.uuid4())
         ok, encoded = cv2.imencode('.jpg', image, [cv2.IMWRITE_JPEG_QUALITY, 94])
         if not ok:

@@ -78,11 +78,15 @@ class BlynkSync:
         servo = f"Simulasi: {LABELS.get(event['virtual_bin'], 'Tolak')}"
         if event['simulated_servo_angle_deg'] is not None:
             servo += f", {event['simulated_servo_angle_deg']} derajat"
+        if event.get('sample_id'):
+            servo = f"Foto publik {event['sample_id']} · {servo}"
         params = {'v4': LABELS.get(event['class_name'], 'Tidak terklasifikasi'), 'v5': counts['mentah'], 'v6': counts['setengah_matang'],
                   'v7': counts['matang'], 'v8': servo,
                   'v9': event['confidence'], 'v10': counts['tolak'], 'v11': event['event_id'],
                   'v12': f"RGB: {event['mask_status']}; diameter: {'valid' if event['diameter_cm'] is not None else 'tidak tersedia'}",
                   'v13': when, 'v14': event['session_id']}
+        if event.get('public_photos'):
+            params['v12'] = f"Total termasuk {event['public_photos']} foto publik · " + params['v12']
         if event.get('rgb_mean') is not None:
             params.update({f'v{i}': v for i, v in enumerate(event['rgb_mean'])})
         if event.get('diameter_cm') is not None:

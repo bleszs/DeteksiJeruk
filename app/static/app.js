@@ -72,6 +72,9 @@ function detectionStatus(calibrating){
   const result=state.current;
   if(result?.status==='wait_removal' || result?.gate==='WAIT_REMOVAL')return ['warning','Angkat jeruk','Arahkan kamera ke alas kosong selama beberapa detik sebelum memakai jeruk berikutnya.'];
   if(result?.status==='multiple_objects')return ['warning','Lebih dari satu objek','Sisakan satu jeruk utuh di dalam bingkai.'];
+  if(result?.already_recorded)return ['warning','Foto publik '+result.sample_id,'Sudah tercatat. Jumlah tetap sama.'];
+  if(result?.sample_id && result.status==='rejected')return ['warning','Skor di bawah ambang','Foto publik ini tidak akan dicatat.'];
+  if(result?.status==='color_conflict')return ['warning','Periksa warna jeruk',result.message];
   if(result?.status==='no_object')return ['waiting','Jeruk belum terdeteksi','Dekatkan satu jeruk ke tengah bingkai dengan alas polos dan cahaya merata.'];
   if(result?.status==='detected' || result?.status==='rejected'){
     const title=labels[result.class_name] || 'Skor di bawah ambang';
@@ -138,6 +141,10 @@ function updateControls(){
   $('cancel-reference').disabled=state.savingCalibration;
   $('capture-form').querySelector('button[type="submit"]').disabled=!state.paired || !hasFrame;
   $('capture-source').hidden=hasFrame && state.paired;
+  $('review-frame').hidden=!state.paired || !hasFrame || !state.current?.reviewImage || calibrating || state.committing;
+  $('capture-preview').hidden=!state.photoUrl || !state.paired;
+  if(state.photoUrl && state.paired && $('capture-preview').src!==state.photoUrl)$('capture-preview').src=state.photoUrl;
+  if(!state.photoUrl || !state.paired)$('capture-preview').removeAttribute('src');
   setReadout('capture-source-status',hasFrame?'Masuk untuk menyimpan gambar yang sudah dibuka.':'Buka kamera atau pilih foto di Pengukuran, lalu kembali ke sini.');
   $('export-csv').setAttribute('aria-disabled',String(!state.paired));
   $('commit-button').disabled=!state.paired || !state.current?.ready_to_commit || state.busy || state.manualAnalysis || state.committing || state.savingCalibration || calibrating;
@@ -190,7 +197,7 @@ function showScalePreview(active=activeCalibration()){
 }
 function setModel(model){
   state.ready=model.ready;
-  $('model-badge').textContent=model.ready?'YOLO11n siap':'Model belum siap';
+  $('model-badge').textContent=model.ready?(model.version==='jeruk-light'?'Uji YOLO11n · lokal':'YOLO11n siap'):'Model belum siap';
   $('model-badge').classList.toggle('is-ready',model.ready);
   $('model-badge').classList.toggle('is-unavailable',!model.ready);
   $('model-badge').title=model.ready?'Model klasifikasi warna kulit siap digunakan':model.reason;
@@ -205,6 +212,7 @@ async function refresh(initialData){
     const data=initialData || await api('/api/status');
     if(!state.savingCalibration && state.calibration===calibrationAtRequest)state.calibration=data.calibration;
     setModel(data.model);
+    $('sort-sources').textContent=Dashboard.sources(data.summary);
     for(const name of Object.keys(labels)){
       $(`count-${name}`).textContent=data.summary.counts[name];
       $(`capture-count-${name}`).textContent=`${data.captures[name]} foto`;
@@ -471,11 +479,16 @@ async function analyze(){
       $('result-rgb').textContent=result.rgb_mean?result.rgb_mean.join(' / '):'Tidak tersedia';
       $('result-diameter').textContent=result.diameter_cm===null?'Tidak tersedia':`${result.diameter_cm.toFixed(2)} cm`;
       $('result-size').textContent=result.size_class||'—';
+      if(result.sample_id){
+        const stateText=result.already_recorded?'Sudah tercatat. Jumlah tetap sama.':result.status==='rejected'?'Skor rendah. Tidak dicatat.':$('result-message').textContent;
+        setReadout('result-message','Foto publik '+result.sample_id+' · '+stateText);
+      }
       drawOverlay(result.bbox);
     }else{
-      const title={model_not_ready:'Model belum siap',no_object:'Jeruk belum terdeteksi',wait_removal:'Angkat jeruk terlebih dahulu',multiple_objects:'Lebih dari satu objek'}[result.status]||'Belum terklasifikasi';
+      const title={model_not_ready:'Model belum siap',no_object:'Jeruk belum terdeteksi',wait_removal:'Angkat jeruk terlebih dahulu',multiple_objects:'Lebih dari satu objek',color_conflict:'Periksa warna jeruk'}[result.status]||'Belum terklasifikasi';
       clearResult(title,result.message);state.current=result;drawOverlay();
     }
+    if(['detected','rejected','color_conflict','no_object'].includes(result.status))result.reviewImage=image;
     if(result.ready_to_commit && $('auto-mode').checked)await commit(result);
   }catch(error){
     if(generation===state.generation && error.status!==401){
@@ -492,7 +505,7 @@ $('analyze-button').addEventListener('click',async()=>{
   try{
     for(let i=0;i<3 && generation===state.generation;i++){
       await analyze();
-      if(!state.current || !['detected','rejected'].includes(state.current.status) || state.current.ready_to_commit)break;
+      if(state.current?.already_recorded || (state.current?.sample_id && state.current.status==='rejected') || !state.current || !['detected','rejected'].includes(state.current.status) || state.current.ready_to_commit)break;
       await new Promise(resolve=>setTimeout(resolve,400));
     }
   }finally{
@@ -666,6 +679,18 @@ $('invalidate-calibration').addEventListener('click',async()=>{
   }catch(error){showCalibrationError(error.message);}
   finally{state.savingCalibration=false;updateControls();}
 });
+$('review-frame').addEventListener('click',async()=>{
+  const image=state.current?.reviewImage, key=state.cameraKey;
+  if(!image || !state.paired || state.committing)return;
+  // Invalidate any later in-flight result. Only an explicit form submit stores the reviewed frame.
+  stopCamera();
+  clearResult('Meninjau foto','Pilih label di Koleksi foto.');
+  try{
+    await showPhoto(image,key);
+    $('capture-class').value='';
+    showView('dataset');
+  }catch(error){feedback('result-error',error.message);}
+});
 $('capture-form').addEventListener('submit',async event=>{
   event.preventDefault();if(!state.paired){message('Hubungkan perangkat terlebih dahulu.');return;}event.submitter.disabled=true;
   try{const data=new FormData();data.append('file',await frame(),'capture.jpg');data.append('class_id',$('capture-class').value);data.append('fruit_id',$('fruit-id').value);data.append('note',$('capture-note').value);await api('/api/captures',{method:'POST',body:data});message(state.cloudMode?'Foto tersimpan di penyimpanan cloud privat. Bounding box perlu ditinjau sebelum training.':'Foto dan label manual tersimpan di laptop. Bounding box perlu ditinjau sebelum training.',true);await refresh();}
@@ -674,8 +699,8 @@ $('capture-form').addEventListener('submit',async event=>{
 function dateText(value){const date=new Date(value);return Number.isNaN(date.getTime())?'—':new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(date);}
 async function loadHistory(){
   const data=await api(`/api/events?limit=20&offset=${state.page*20}`);const body=$('history-body');body.replaceChildren();
-  if(!data.events.length){const row=body.insertRow();const cell=row.insertCell();cell.colSpan=5;cell.className='table-empty';cell.textContent='Belum ada hasil. Catatan muncul setelah pengukuran disimpan.';}
-  for(const event of data.events){const row=body.insertRow();[dateText(event.committed_at),labels[event.class_name]||'Ditolak',`${(event.confidence*100).toFixed(1)}%`,event.diameter_cm===null?'Tidak tersedia':`${event.diameter_cm.toFixed(2)} cm`,event.cloud_status==='synced'?'Tercakup snapshot':'Menunggu'].forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;if(i===4){const span=document.createElement('span');span.textContent=text;span.className=`tag ${event.cloud_status==='synced'?'':'pending'}`;cell.replaceChildren(span);}});}
+  if(!data.events.length){const row=body.insertRow();const cell=row.insertCell();cell.colSpan=6;cell.className='table-empty';cell.textContent='Belum ada hasil. Catatan muncul setelah pengukuran disimpan.';}
+  for(const event of data.events){const row=body.insertRow();[dateText(event.committed_at),Dashboard.sourceLabel(event),labels[event.class_name]||'Ditolak',`${(event.confidence*100).toFixed(1)}%`,event.diameter_cm===null?'Tidak tersedia':`${event.diameter_cm.toFixed(2)} cm`,event.cloud_status==='synced'?'Tercakup snapshot':'Menunggu'].forEach((text,i)=>{const cell=row.insertCell();cell.textContent=text;if(i===5){const span=document.createElement('span');span.textContent=text;span.className=`tag ${event.cloud_status==='synced'?'':'pending'}`;cell.replaceChildren(span);}});}
   $('history-page').textContent=`Halaman ${state.page+1}`;$('history-prev').disabled=state.page===0;$('history-next').disabled=(state.page+1)*20>=data.summary.total;
 }
 $('history-prev').addEventListener('click',()=>{state.page=Math.max(0,state.page-1);loadHistory().catch(error=>message(error.message));});

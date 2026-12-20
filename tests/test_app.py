@@ -48,6 +48,56 @@ def stable(client):
     analyze(client);return analyze(client)
 
 
+def test_public_photo_verification_and_duplicate_lock(setup, monkeypatch):
+    import hashlib
+    from app.public_samples import PUBLIC_SAMPLES
+    app, client, detector = setup
+    monkeypatch.setitem(PUBLIC_SAMPLES, hashlib.sha256(image_bytes()).hexdigest(), 'P01')
+    gate = json.dumps({'state':'WAIT_REMOVAL','empty':0})
+    app.state.store.set_setting('gate', gate)
+    detector.detections[0]['confidence'] = .35
+    low = stable(client)
+    assert not low['ready_to_commit'] and 'analysis_id' not in low
+    detector.detections[0]['confidence'] = .9
+    first = stable(client)
+    second = analyze(client)
+    assert first['source']=='public_photo' and first['sample_id']=='P01'
+    assert first['diameter_cm'] is None
+    body = dict(event_id=str(uuid.uuid4()), analysis_id=first['analysis_id'])
+    for _ in range(2):
+        assert client.post('/api/events',json=body).status_code==200
+    other = dict(event_id=str(uuid.uuid4()),analysis_id=second['analysis_id'])
+    assert client.post('/api/events',json=other).status_code==409
+    assert analyze(client)['already_recorded']
+    assert app.state.store.setting('gate')==gate
+    summary = app.state.store.summary()
+    assert summary['camera_count']==0 and summary['public_photos']==summary['total']==1
+    _, pins = app.state.cloud.snapshot()
+    assert 'Foto publik P01' in pins['v8'] and '1 foto publik' in pins['v12']
+    assert 'public_photo,P01' in client.get('/api/events.csv').text
+
+
+def test_trial_color_conflict_invalidates_stability_and_prior_commit(tmp_path):
+    config = Settings(data_dir=tmp_path, stable_frames=2, stable_seconds=0,
+                      check_green_color=True, blynk_token='', database_url='', mode='local')
+    detector = StubDetector()
+    app = create_app(config, detector)
+    with TestClient(app) as client:
+        client.post('/api/pair', json={'code': app.state.pair_code}).raise_for_status()
+        before = stable(client)
+        assert before['ready_to_commit']
+        for color in [(97, 30, 12), (235, 121, 15)]:
+            result = client.post('/api/analyze', files={'file': ('fruit.jpg', image_bytes(color), 'image/jpeg')}).json()
+            assert result['status'] == 'color_conflict'
+            assert not result['ready_to_commit'] and 'analysis_id' not in result and 'class_name' not in result
+        assert client.post('/api/events', json={'analysis_id': before['analysis_id'],
+                                                 'event_id': str(uuid.uuid4())}).status_code == 409
+        assert analyze(client)['stable_frames'] == 1
+        assert app.state.store.summary()['total'] == 0
+        detector.detections[0]['class_id'] = 2
+        assert client.post('/api/analyze', files={'file': ('fruit.jpg', image_bytes('orange'), 'image/jpeg')}).json()['class_name'] == 'matang'
+
+
 def test_auth_and_pairing_security(setup):
     app,client,_=setup
     with TestClient(app) as unauth:
