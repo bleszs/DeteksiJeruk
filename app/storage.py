@@ -96,12 +96,19 @@ class Store:
             row = db.execute('SELECT * FROM clients WHERE token_hash=? AND expires>?', (digest, time.time())).fetchone()
         return digest if row else None
 
-    def save_analysis(self, client, payload):
+    def analysis_settings(self):
+        with self.connect() as db:
+            rows = db.execute("SELECT key, value FROM settings WHERE key IN ('gate', 'calibration')")
+            return {row[0]: row[1] for row in rows}
+
+    def save_analysis(self, client, payload, *, station=False):
         analysis_id = str(uuid.uuid4())
         with self.connect() as db:
             db.execute('DELETE FROM analyses WHERE created<? AND committed=0', (time.time() - 3600,))
             db.execute('INSERT INTO analyses(id,client,created,payload) VALUES (?,?,?,?)',
                        (analysis_id, client, time.time(), json.dumps(payload)))
+            if station:
+                self.write_setting(db, 'gate', json.dumps({'state': 'OBSERVING', 'analysis_id': analysis_id, 'empty': 0}))
         return analysis_id
 
     def get_events(self, limit=50, offset=0):

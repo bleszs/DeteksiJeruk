@@ -1,7 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const labels = {mentah:'Mentah', setengah_matang:'Setengah matang', matang:'Matang'};
+const simulatedAngles = {mentah:30, setengah_matang:90, matang:150};
 let choosingCalibrationPhoto=false;
+let liveTimer, liveRunning=false;
 const state = {paired:false, stream:null, photo:null, photoUrl:null, cameraKey:'upload', ready:false,
   busy:false, current:null, calibration:null, marking:false, points:[], page:0, pending:null, generation:0, cameraStarting:false,
   cloudMode:false,maxUploadBytes:5*1024*1024,refreshing:false,savingCalibration:false,checkingScale:false,
@@ -77,7 +79,7 @@ function detectionStatus(calibrating){
   if(result?.status==='color_conflict')return ['warning','Periksa warna jeruk',result.message];
   if(result?.status==='no_object')return ['waiting','Jeruk belum terdeteksi','Dekatkan satu jeruk ke tengah bingkai dengan alas polos dan cahaya merata.'];
   if(result?.status==='detected' || result?.status==='rejected'){
-    const title=labels[result.class_name] || 'Skor di bawah ambang';
+    const title=result.class_name ? (result.ready_to_commit?'':'Perkiraan · ')+labels[result.class_name] : 'Skor di bawah ambang';
     return result.ready_to_commit?['ready',title,'Hasil stabil. Buka panel hasil untuk mencatat.']:
       ['waiting',title,'Pertahankan posisi jeruk hingga hasil stabil.'];
   }
@@ -332,6 +334,7 @@ function setReadout(id,text){
 function clearResult(title='Belum ada hasil',description='Buka kamera atau pilih foto untuk mulai.'){
   state.current=null;
   for(const id of ['result-confidence','result-rgb','result-diameter','result-size'])$(id).textContent='—';
+  $('result-route-row').hidden=true;
   delete $('result-state').dataset.category;
   $('result-dot').className='dot neutral';
   setReadout('result-class',title);setReadout('result-message',description);
@@ -339,6 +342,7 @@ function clearResult(title='Belum ada hasil',description='Buka kamera atau pilih
 }
 function stopCamera(){
   state.generation++;
+  clearTimeout(liveTimer);liveTimer=null;
   if(state.stream)state.stream.getTracks().forEach(track=>track.stop());
   state.stream=null;$('video').srcObject=null;$('video').hidden=true;$('auto-mode').checked=false;
   setReadout('camera-status','Kamera dihentikan');
@@ -441,14 +445,15 @@ $('image-file').addEventListener('change',async event=>{
     else if(state.paired && state.ready)$('analyze-button').focus();
   }catch{feedback(errorBox,'Foto gagal dibaca. Pilih gambar JPG, PNG, atau WebP.');}
 });
-async function frame(){
+const cameraCanvas=document.createElement('canvas');
+async function frame(quality=.9){
   if(state.photo)return state.photo;
   const video=$('video');if(!state.stream || !video.videoWidth)throw new Error('Aktifkan kamera atau pilih foto terlebih dahulu.');
   if(Math.min(video.videoWidth,video.videoHeight)<48)throw new Error('Gambar kamera belum siap. Coba lagi.');
-  const canvas=document.createElement('canvas');const ratio=Math.min(1,1280/video.videoWidth);
-  canvas.width=Math.round(video.videoWidth*ratio);canvas.height=Math.round(video.videoHeight*ratio);
-  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Gambar kamera belum siap.')),'image/jpeg',.9));
+  const ratio=Math.min(1,1280/video.videoWidth), width=Math.round(video.videoWidth*ratio), height=Math.round(video.videoHeight*ratio);
+  if(cameraCanvas.width!==width || cameraCanvas.height!==height){cameraCanvas.width=width;cameraCanvas.height=height;}
+  cameraCanvas.getContext('2d').drawImage(video,0,0,width,height);
+  return new Promise((resolve,reject)=>cameraCanvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Gambar kamera belum siap.')),'image/jpeg',quality));
 }
 function geometry(){
   if(!state.photo && !state.stream)return null;
@@ -461,7 +466,7 @@ async function analyze(){
   if(state.busy || !state.paired || !state.ready || state.marking || state.points.length || state.savingCalibration)return;
   state.busy=true;const generation=state.generation,cameraKey=state.cameraKey;updateControls();
   try{
-    const image=await frame();if(generation!==state.generation || state.marking)return;
+    const image=await frame(.82);if(generation!==state.generation || state.marking)return;
     const data=new FormData();data.append('file',image,'frame.jpg');data.append('camera_key',cameraKey);data.append('captured_at',new Date().toISOString());
     const result=await api('/api/analyze',{method:'POST',body:data});
     if(generation!==state.generation || state.marking)return;
@@ -474,11 +479,16 @@ async function analyze(){
       setReadout('result-class',labels[result.class_name]||'Tidak terklasifikasi');
       $('result-dot').className=result.status==='rejected'?'dot error':'dot online';
       setReadout('result-message',result.status==='rejected'?'Skor di bawah ambang. Hasil stabil dapat dicatat sebagai tolak.':
-        result.ready_to_commit?'Hasil stabil. Siap dicatat.':'Menunggu hasil stabil. Jaga posisi jeruk.');
-      $('result-confidence').textContent=`${(result.confidence*100).toFixed(1)}%`;
+        result.ready_to_commit?'Hasil stabil. Siap dicatat.':'Perkiraan awal. Jaga posisi jeruk hingga siap dicatat.');
+      const modelScore=`${(result.confidence*100).toFixed(1)}%`;
+      $('result-confidence').textContent=result.classification_method==='yolo_color_check'?
+        `${modelScore} (YOLO: ${labels[result.raw_class_name]}). Kategori akhir mengikuti pemeriksaan warna kulit.`:modelScore;
       $('result-rgb').textContent=result.rgb_mean?result.rgb_mean.join(' / '):'Tidak tersedia';
       $('result-diameter').textContent=result.diameter_cm===null?'Tidak tersedia':`${result.diameter_cm.toFixed(2)} cm`;
       $('result-size').textContent=result.size_class||'—';
+      $('result-route-row').hidden=!result.class_name || !result.ready_to_commit;
+      if(result.class_name && result.ready_to_commit)
+        setReadout('result-route',`${labels[result.class_name]} · ${simulatedAngles[result.class_name]}°`);
       if(result.sample_id){
         const stateText=result.already_recorded?'Sudah tercatat. Jumlah tetap sama.':result.status==='rejected'?'Skor rendah. Tidak dicatat.':$('result-message').textContent;
         setReadout('result-message','Foto publik '+result.sample_id+' · '+stateText);
@@ -552,7 +562,18 @@ function drawOverlay(bbox){
   if(!state.photo && !state.stream)return;
   const [w,h]=dimensions();if(!w || !h)return;const scale=Math.min(rect.width/w,rect.height/h),ox=(rect.width-w*scale)/2,oy=(rect.height-h*scale)/2;
   if(!state.marking && !state.points.length)drawDetectionArea(ctx,ox+.10*w*scale,oy+.10*h*scale,.80*w*scale,.80*h*scale);
-  if(bbox){const modelScale=w/state.current.image_width;ctx.strokeStyle='#dcf0a4';ctx.lineWidth=2;ctx.strokeRect(ox+bbox[0]*modelScale*scale,oy+bbox[1]*modelScale*scale,(bbox[2]-bbox[0])*modelScale*scale,(bbox[3]-bbox[1])*modelScale*scale);}
+  if(bbox && state.current?.image_width){
+    const sx=w/state.current.image_width*scale, sy=h/state.current.image_height*scale;
+    const left=ox+bbox[0]*sx, top=oy+bbox[1]*sy;
+    ctx.strokeStyle={mentah:'#c7eaa7',setengah_matang:'#ffe28a',matang:'#ffba86'}[state.current.class_name]||'#ece7da';
+    ctx.lineWidth=2;
+    ctx.strokeRect(left,top,(bbox[2]-bbox[0])*sx,(bbox[3]-bbox[1])*sy);
+    const label=labels[state.current.class_name]||'Periksa posisi / cahaya';
+    ctx.font='bold 13px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+    const width=ctx.measureText(label).width+16, x=Math.min(left,Math.max(0,rect.width-width)), y=Math.max(0,top-24);
+    ctx.fillStyle='#202722';ctx.fillRect(x,y,width,24);
+    ctx.fillStyle=ctx.strokeStyle;ctx.fillText(label,x+8,y+12);
+  }
   const points=state.points.map(([x,y])=>[ox+x*scale,oy+y*scale]);
   if(points.length===2){
     ctx.strokeStyle='#ffcf7d';ctx.lineWidth=3;
@@ -714,9 +735,20 @@ $('video').addEventListener('resize',()=>{
 });
 window.addEventListener('pagehide',()=>{stopCamera();if(state.photoUrl)URL.revokeObjectURL(state.photoUrl);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden && state.stream)stopCamera();});
-function analyzeLive(){
-  if(state.sessionChecked && state.stream && $('video').videoWidth && !document.hidden && !$('view-measure').hidden)analyze();
+async function analyzeLive(){
+  clearTimeout(liveTimer);
+  liveTimer=null;
+  if(liveRunning || !state.paired || !state.ready || !state.stream || document.hidden || $('view-measure').hidden)return;
+  liveRunning=true;
+  const start=performance.now();
+  try{await analyze();}
+  finally{
+    liveRunning=false;
+    if(state.stream && !document.hidden && !$('view-measure').hidden)
+      liveTimer=setTimeout(analyzeLive,state.analysisFailed?1200:Math.max(160,360-(performance.now()-start)));
+  }
 }
-setInterval(analyzeLive,1100);
+// Recover after login, a model health refresh, or returning to the measurement view.
+setInterval(()=>{if(!liveTimer && !liveRunning)analyzeLive();},1000);
 setInterval(()=>{if(!document.hidden)refresh();},8000);
 initialize();

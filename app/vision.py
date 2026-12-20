@@ -88,6 +88,38 @@ class Detector:
                  'bbox': [round(float(v), 2) for v in b.xyxy[0].tolist()]} for b in result.boxes]
 
 
+def camera_color_class(image, detection):
+    """Disambiguate yellow from orange inside a YOLO fruit box."""
+    if detection['class_id'] != 2:
+        return detection['class_id']
+    x1, y1, x2, y2 = map(int, detection['bbox'])
+    crop = image[y1:y2, x1:x2]
+    if min(crop.shape[:2]) < 24:
+        return 2
+    hue, saturation, brightness = cv2.cvtColor(
+        cv2.resize(crop, (64, 64), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2HSV
+    ).transpose(2, 0, 1)
+    # Sample inside the fruit outline, excluding dim pixels and glare.
+    center = (np.arange(64) + .5 - 32) / 28.8
+    inside = center[:, None]**2 + center[None, :]**2 <= 1
+    usable = inside & (saturation >= 50) & (brightness >= 50) & (brightness < 240)
+    if usable.sum() < .75 * inside.sum():
+        return 2
+    colors = hue[usable]
+    yellow = (19 <= colors) & (colors < 32)
+    if yellow.mean() >= .90 and (colors < 19).mean() <= .06:
+        return 1
+    return 2
+
+
+def brighten_for_detection(image):
+    """Lift shadows while preserving relative hue for a single inference retry."""
+    lut = np.uint8(np.rint(255 * (np.arange(256) / 255)**.7))
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    hsv[:, :, 2] = cv2.LUT(hsv[:, :, 2], lut)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+
 def measure(image, bbox, calibration, geometry):
     height, width = image.shape[:2]
     x1, y1, x2, y2 = [int(round(v)) for v in bbox]

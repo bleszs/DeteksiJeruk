@@ -222,6 +222,40 @@ def test_low_confidence_is_a_rejection_not_a_fourth_class(setup):
     assert app.state.store.summary()['counts']['mentah']==0
 
 
+def test_camera_yellow_retains_raw_yolo_and_waits_for_stability(setup):
+    app, client, detector = setup
+    detector.detections[0]['class_id'] = 2
+    files = {'file': ('fruit.jpg', image_bytes((200, 157, 55)), 'image/jpeg')}
+    first = client.post('/api/analyze', files=files, data={'camera_key':'camera:test'}).json()
+    assert first['class_name'] == 'setengah_matang'
+    assert first['raw_class_name'] == 'matang' and first['confidence'] == .9
+    assert not first['ready_to_commit'] and 'analysis_id' not in first
+    stable_result = client.post('/api/analyze', files=files, data={'camera_key':'camera:test'}).json()
+    assert stable_result['ready_to_commit']
+    event = client.post('/api/events', json={
+        'event_id':str(uuid.uuid4()), 'analysis_id':stable_result['analysis_id']
+    }).raise_for_status().json()
+    assert event['simulated_servo_angle_deg'] == 90
+    assert event['raw_class_name'] == 'matang' and event['diameter_cm'] is None
+    assert app.state.store.summary()['counts']['setengah_matang'] == 1
+
+
+@pytest.mark.parametrize('retry_class,retry_box,expected_status', [
+    (0, [51, 51, 149, 149], 'detected'),
+    (1, [51, 51, 149, 149], 'rejected'),
+    (0, [90, 90, 190, 190], 'rejected'),
+])
+def test_camera_exposure_retry_requires_matching_candidate(setup, monkeypatch, retry_class, retry_box, expected_status):
+    _, client, detector = setup
+    responses = iter([
+        [{'class_id': 0, 'confidence': .35, 'bbox': [50, 50, 150, 150]}],
+        [{'class_id': retry_class, 'confidence': .70, 'bbox': retry_box}],
+    ])
+    monkeypatch.setattr(detector, 'predict', lambda image: next(responses))
+    result = analyze(client, camera_key='camera:test')
+    assert result['status'] == expected_status and not result['ready_to_commit']
+
+
 def test_ownership_and_ttl(setup):
     app,client,_=setup
     result=stable(client);payload={'analysis_id':result['analysis_id'],'event_id':str(uuid.uuid4())}

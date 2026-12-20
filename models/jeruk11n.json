@@ -5,10 +5,10 @@
     "setengah_matang",
     "matang"
   ],
-  "sha256": "bd1b589460fbb74951cf23eb4feb24a1a5f88a535d9f603024faff4044ef7298",
-  "version": "jeruk11n",
+  "sha256": "829106a07f3f2b0ac614984500b26cb043cfe6c3b665e58853bcb268c6d74165",
+  "version": "jeruk11n-384",
   "source_checkpoint": "D:\\JerukDeteksi\\runs\\jeruk11n\\weights\\best.pt",
-  "input_size": 416,
+  "input_size": 384,
   "epochs_requested": 30,
   "batch": 4,
   "training_device": "0",
@@ -35,5 +35,6 @@
     "torch": "2.5.1+cu121"
   },
   "onnx_parity_status": "passed on 94 source test images",
-  "onnx_parity_report": "data/verification/onnx-report.json"
+  "onnx_parity_report": "data/verification/demo-384-parity.json",
+  "export_note": "Same verified laptop weights re-exported at 384 px without retraining"
 }

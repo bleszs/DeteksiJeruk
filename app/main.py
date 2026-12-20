@@ -25,7 +25,7 @@ from app.cloud import BlynkSync
 from app.public_samples import PUBLIC_SAMPLES
 from app.config import CLASSES, ROOT, Settings
 from app.storage import Conflict, Store, utcnow
-from app.vision import Detector, decode_image, measure
+from app.vision import Detector, brighten_for_detection, camera_color_class, decode_image, measure
 
 
 class Input(BaseModel):
@@ -252,32 +252,45 @@ def create_app(settings=None, detector=None):
             started = time.perf_counter()
             try:
                 detections = vision.predict(image)
+                if (source == 'camera' and len(detections) == 1
+                        and detections[0]['confidence'] < cfg.confidence):
+                    initial = detections[0]
+                    retry = vision.predict(brighten_for_detection(image))
+                    if (len(retry) == 1 and retry[0]['class_id'] == initial['class_id']
+                            and retry[0]['confidence'] >= cfg.confidence
+                            and overlap(retry[0]['bbox'], initial['bbox']) >= .65):
+                        detections = retry
             except Exception:
                 raise HTTPException(503, 'Inferensi gagal. Periksa runtime dan checkpoint pada server aplikasi.') from None
             roi = [.10*w, .10*h, .90*w, .90*h]
             valid = [d for d in detections if roi[0] <= (d['bbox'][0]+d['bbox'][2])/2 <= roi[2]
                      and roi[1] <= (d['bbox'][1]+d['bbox'][3])/2 <= roi[3]]
             # Identified files have a separate one-per-hash lock. Never reset the physical camera gate.
-            gate = {'state': 'WAITING'} if sample else json.loads(store.setting('gate'))
+            station = store.analysis_settings() if not sample else {}
+            gate = json.loads(station['gate']) if not sample else {'state': 'WAITING'}
             now = time.monotonic()
             if not valid:
                 observed.pop(observer, None)
                 # Object elsewhere in the picture is not proof that it was removed.
-                if not detections and gate['state'] == 'WAIT_REMOVAL':
-                    gate['empty'] = gate.get('empty', 0) + 1
-                    if gate['empty'] >= cfg.empty_frames:
+                if gate['state'] == 'WAIT_REMOVAL':
+                    empty = (gate.get('empty', 0) + 1) if not detections else 0
+                    if empty >= cfg.empty_frames:
                         gate = {'state': 'WAITING', 'empty': 0}
-                    store.set_setting('gate', json.dumps(gate))
-                elif not sample and gate['state'] != 'WAIT_REMOVAL':
+                        store.set_setting('gate', json.dumps(gate))
+                    elif empty != gate.get('empty', 0):
+                        gate['empty'] = empty
+                        store.set_setting('gate', json.dumps(gate))
+                elif gate['state'] != 'WAITING':
                     store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
                 return base | {'status': 'no_object', 'message': 'Letakkan satu jeruk di area ukur.', 'gate': gate['state']}
             if gate['state'] == 'WAIT_REMOVAL':
-                gate['empty'] = 0
-                store.set_setting('gate', json.dumps(gate))
+                if gate.get('empty', 0):
+                    gate['empty'] = 0
+                    store.set_setting('gate', json.dumps(gate))
                 return base | {'status': 'wait_removal', 'message': 'Hasil sudah dicatat. Angkat jeruk hingga area kosong.'}
             if len(detections) != 1 or len(valid) != 1:
                 observed.pop(observer, None)
-                if not sample:
+                if gate['state'] != 'WAITING':
                     store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
                 return base | {'status': 'multiple_objects', 'message': 'Gunakan satu jeruk pada satu waktu.'}
             detection = valid[0]
@@ -285,19 +298,26 @@ def create_app(settings=None, detector=None):
                 raise HTTPException(503, 'Model mengembalikan kelas di luar konfigurasi proyek.')
             previous = observed.get(observer)
             accepted = detection['confidence'] >= cfg.confidence
+            if source == 'camera' and accepted:
+                raw_class_id = detection['class_id']
+                class_id = camera_color_class(image, detection)
+                if class_id != raw_class_id:
+                    detection = detection | {'class_id': class_id, 'raw_class_id': raw_class_id,
+                                             'raw_class_name': CLASSES[raw_class_id],
+                                             'classification_method': 'yolo_color_check'}
             stable = previous and previous['class_id'] == detection['class_id'] and previous['accepted'] == accepted and previous['geometry'] == geometry and overlap(previous['bbox'], detection['bbox']) >= .65 and now-previous['last'] < cfg.observation_gap_seconds
             observation = {'class_id': detection['class_id'], 'bbox': detection['bbox'], 'geometry': geometry,
                            'count': previous['count']+1 if stable else 1,
                            'since': previous['since'] if stable else now, 'last': now, 'accepted': accepted}
             observed[observer] = observation
-            raw = None if sample else store.setting('calibration')
+            raw = station.get('calibration')
             measurements = measure(image, detection['bbox'], json.loads(raw) if raw else None, geometry)
             if cfg.check_green_color and accepted and detection['class_id'] == 0 and measurements['rgb_mean']:
                 red, green, blue = measurements['rgb_mean']
                 # Experimental veto for strongly red/orange samples, including possible hand occlusion.
                 if red > 1.5 * green and green > 1.15 * blue and red - blue > 40:
                     observed.pop(observer, None)
-                    if not sample:
+                    if gate['state'] != 'WAITING':
                         store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
                     return base | {'status': 'color_conflict', 'raw_class_id': 0,
                                    'bbox': detection['bbox'], 'rgb_mean': measurements['rgb_mean'],
@@ -321,11 +341,11 @@ def create_app(settings=None, detector=None):
                 if not payload['ready_to_commit']:
                     return payload
                 return payload | {'analysis_id': store.save_analysis(identity, payload)}
-            analysis_id = store.save_analysis(identity, payload)
-            if payload['ready_to_commit']:
-                store.set_setting('gate', json.dumps({'state': 'OBSERVING', 'analysis_id': analysis_id, 'empty': 0}))
-            else:
-                store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
+            if not payload['ready_to_commit']:
+                if gate['state'] != 'WAITING':
+                    store.set_setting('gate', json.dumps({'state': 'WAITING', 'empty': 0}))
+                return payload
+            analysis_id = store.save_analysis(identity, payload, station=True)
             return payload | {'analysis_id': analysis_id}
 
     @app.post('/api/events')

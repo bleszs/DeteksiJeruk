@@ -10,6 +10,11 @@ CLASSES = {0: 'mentah', 1: 'setengah_matang', 2: 'matang'}
 LABELS = {'mentah': 'Mentah', 'setengah_matang': 'Setengah matang', 'matang': 'Matang'}
 
 
+def default_model():
+    onnx = ROOT / 'models/jeruk11n.onnx'
+    return onnx if onnx.is_file() else ROOT / 'models/best.pt'
+
+
 @dataclass
 class Settings:
     mode: str = field(default_factory=lambda: os.getenv('JERUK_MODE', 'local'))
@@ -22,7 +27,7 @@ class Settings:
     supabase_key: str = field(default_factory=lambda: os.getenv('SUPABASE_SERVICE_ROLE_KEY', ''))
     capture_bucket: str = field(default_factory=lambda: os.getenv('SUPABASE_STORAGE_BUCKET', 'jeruk-captures'))
     data_dir: Path = field(default_factory=lambda: Path(os.getenv('JERUK_DATA_DIR', str(ROOT / 'data/runtime'))))
-    model_path: Path = field(default_factory=lambda: Path(os.getenv('JERUK_MODEL_PATH', str(ROOT / 'models/best.pt'))))
+    model_path: Path = field(default_factory=lambda: Path(os.getenv('JERUK_MODEL_PATH', default_model())))
     device: str = field(default_factory=lambda: os.getenv('JERUK_DEVICE', 'cpu'))
     confidence: float = 0.50
     # Opt-in for the isolated camera trial. Never relabel a YOLO result from RGB.

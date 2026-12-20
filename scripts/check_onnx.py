@@ -60,7 +60,7 @@ if __name__ == '__main__':
         rows.append({'image':label.stem,'expected_class':ci,'onnx_decision':decision,'reason':reason,'export_parity':bool(equal)})
     total=len(rows);correct=sum(matrix[i][i] for i in range(3))
     report={'scope':'public source test images, not Android/physical fruit; no sorter commits',
-            'images':total,'onnx_ready':True,'same_preprocessing':'static square letterbox 416; PyTorch rect=False',
+            'images':total,'onnx_ready':True,'same_preprocessing':f'static square letterbox {model.input_size}; PyTorch rect=False',
             'parity_disagreements':disagreements,'parity_tolerance':'same class/count, confidence delta <0.001, box IoU >0.99',
             'correct_decisions':correct,'decision_accuracy_percent':100*correct/total,'confusion_matrix_3x4':matrix,
             'source_evaluation_confidence':.5,'deployment_detection_floor':.2,

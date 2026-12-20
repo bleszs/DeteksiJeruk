@@ -1,8 +1,20 @@
 # Keputusan dan asumsi
 
+## D020 — Deteksi kamera pada demo
+
+Gunakan YOLO11n ONNX 384 px dari bobot yang sama. Bingkai menampilkan label sementara segera setelah respons pertama. Pencatatan tetap menunggu tiga observasi dan durasi stabil minimum 0,7 detik.
+
+Pemeriksaan warna kulit diterapkan pada hasil kamera untuk membedakan kuning dominan dan oranye. Saat hasil akhir berubah, payload menyimpan kelas dan skor asli YOLO. Skor tersebut mengacu pada keluaran YOLO. Satu kandidat berskor rendah boleh diperiksa kembali dengan bayangan yang diterangkan. Kandidat percobaan kedua harus cocok kelas dan kotak dengan kandidat pertama. Dasar pengukuran RGB serta diameter tetap frame asli.
+
+Hasil perbandingan dan keterbatasan tercatat di [roadmap](ROADMAP.md).
+
 ## D019: Ringkasan penyortiran sebagai halaman pembuka
 
 Pengguna meminta dashboard JerukDeteksi bergaya laporan analitik dengan permukaan krem, kartu jumlah, dan grafik. Halaman Ringkasan memakai data riwayat yang sudah disimpan dan menyediakan aksi langsung ke halaman Deteksi. Grafik menampilkan aktivitas harian dalam WIB. Data ringkasan diakses melalui sesi yang sama dengan riwayat. Lihat [rancangan antarmuka](../DESIGN.md).
+
+## D018: Dashboard demo Blynk tanpa kalibrasi
+
+Pengguna meminta alur demo tanpa kalibrasi. Kamera tetap menghasilkan kategori warna, catatan hasil, dan simulasi wadah. Tampilan Blynk mengutamakan hasil terakhir, waktu, jumlah per kategori, dan jumlah hasil ditolak. V3 berisi diameter dalam cm ketika ukuran valid tersedia dari hasil yang dikalibrasi. Pada demo ini ukuran cm tidak dilaporkan. Judul dan pemetaan widget dicatat di [panduan Blynk](BLYNK_SETUP.md).
 
 ## D017: Perjelas alur stasiun sortir terang
 

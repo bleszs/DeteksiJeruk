@@ -2,6 +2,14 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Perbaikan deteksi kamera setelah demo 20 Desember
+
+- [x] Tinjau video pembanding 43,6 detik dan tiga tangkapan layar operator. Video memperlihatkan label langsung di kotak, serta beberapa deteksi keliru pada wajah dan HP. JerukDeteksi menampilkan perkiraan sejak frame pertama dan menyediakan pencatatan setelah pemeriksaan kestabilan.
+- [x] Ekspor ulang bobot YOLO11n laptop pada input 384 px. Parity ONNX/PyTorch lulus pada 94 foto. Uji API pada 94 foto sumber menghasilkan 92 prediksi sesuai label dan 2 kasus beberapa objek pada masing-masing ukuran 416 dan 384 px. Lima cuplikan tanpa jeruk dari video pembanding tidak memunculkan deteksi pada uji lokal.
+- [x] Pada kamera, hasil YOLO matang dengan sampel kulit dominan kuning dapat menjadi setengah matang. Kategori asal dan skor YOLO dicatat pada payload jika pemeriksaan warna mengubah kelas. Untuk satu kandidat berskor rendah, percobaan ulang dengan bayangan yang lebih terang hanya diterima jika kelas YOLO dan lokasi kandidat cocok. RGB dan diameter tetap dihitung dari frame asli.
+- [x] Pada tiga tangkapan layar yang diputar ulang, Chrome lokal pada lebar 1440 dan 390 px menampilkan setengah matang, matang, dan mentah. Label pertama muncul 0,25–0,54 detik setelah klik kamera, dan pencatatan siap 1,09–2,01 detik setelah klik. Hasil ini berasal dari kamera sintetis pada laptop. Uji tidak menulis ke ledger produksi atau Blynk.
+- [ ] Uji ulang pada kamera fisik dan pencahayaan lain. Pengukuran latensi hosting dan validasi warna pada buah baru masih diperlukan.
+
 ## Penandaan penggaris bertahap
 
 - [x] Panel memilih foto yang sudah ada, menampilkan progres 0/2 sampai 2/2, dan membuka form cm setelah dua titik ditandai. Koordinat keyboard dan batas ukuran tersedia secara opsional.
