@@ -103,6 +103,41 @@ def test_stale_analysis_cannot_commit_after_object_leaves(setup):
     assert app.state.store.summary()['total']==0
 
 
+def test_calibration_rejects_reference_span_outside_image(setup):
+    _,client,_=setup
+    data={'geometry':'upload:200x200','pixel_span':300,'reference_cm':10,'note':'Penyangga tetap'}
+    response=client.post('/api/calibrations',json=data)
+    assert response.status_code==422
+    assert client.get('/api/status').json()['calibration'] is None
+
+
+@pytest.mark.parametrize('change', ['replace','delete'])
+def test_calibration_change_invalidates_unsaved_diameter_but_allows_retry(setup, change):
+    app,client,_=setup
+    data={'geometry':'upload:200x200','pixel_span':100,'reference_cm':5,'note':'Penyangga tetap'}
+    original=client.post('/api/calibrations',json=data)
+    assert original.status_code==200
+    result=stable(client)
+    assert result['ready_to_commit'] and result['diameter_cm'] is not None
+    assert result['calibration_id']==original.json()['id']
+    payload={'analysis_id':result['analysis_id'],'event_id':str(uuid.uuid4())}
+    if change=='replace':
+        assert client.post('/api/calibrations',json=data|{'pixel_span':110}).status_code==200
+    else:
+        assert client.delete('/api/calibrations/current').status_code==200
+    conflict=client.post('/api/events',json=payload)
+    assert conflict.status_code==409 and 'Kalibrasi telah berubah' in conflict.json()['detail']
+    assert app.state.store.summary()['total']==0
+    latest=stable(client)
+    payload={'analysis_id':latest['analysis_id'],'event_id':str(uuid.uuid4())}
+    committed=client.post('/api/events',json=payload)
+    assert committed.status_code==200
+    assert committed.json()['diameter_cm']==latest['diameter_cm']
+    assert client.delete('/api/calibrations/current').status_code==200
+    assert client.post('/api/events',json=payload).json()==committed.json()
+    assert app.state.store.summary()['total']==1
+
+
 def test_removal_gate_survives_restart_and_needs_consecutive_empty_frames(setup):
     app,client,detector=setup
     result=stable(client)

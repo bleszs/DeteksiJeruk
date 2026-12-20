@@ -45,7 +45,7 @@ class EventInput(Input):
 
 
 class CalibrationInput(Input):
-    geometry: str = Field(min_length=3, max_length=180)
+    geometry: str = Field(pattern=r'^[^\r\n]{1,100}:[1-9][0-9]{1,6}x[1-9][0-9]{1,6}$', max_length=180)
     pixel_span: float = Field(gt=5, le=8000)
     reference_cm: float = Field(gt=.1, le=100)
     small_cm: float = Field(default=6, gt=0, le=50)
@@ -338,16 +338,23 @@ def create_app(settings=None, detector=None):
     def calibrate(body: CalibrationInput, identity=Depends(client)):
         if body.small_cm >= body.large_cm:
             raise HTTPException(422, 'Batas kecil harus lebih rendah dari batas besar.')
+        width, height = map(int, body.geometry.rsplit(':', 1)[1].split('x'))
+        if min(width, height) < 48 or width * height > cfg.max_pixels:
+            raise HTTPException(422, 'Resolusi gambar acuan di luar batas aplikasi.')
+        if body.pixel_span > math.hypot(width, height):
+            raise HTTPException(422, 'Jarak antartanda melebihi ukuran gambar acuan.')
         record = body.model_dump() | {'id': str(uuid.uuid4()), 'pixels_per_cm': body.pixel_span/body.reference_cm,
                                       'created_at': utcnow(), 'method': 'manual_reference_estimate'}
         with lock, store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
             db.execute('INSERT INTO calibrations VALUES (?,?)', (record['id'], json.dumps(record)))
             store.write_setting(db, 'calibration', json.dumps(record))
         return record
 
     @app.delete('/api/calibrations/current')
     def invalidate_calibration(identity=Depends(client)):
-        with store.connect() as db:
+        with lock, store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
             db.execute('DELETE FROM settings WHERE key=?', ('calibration',))
         return {'invalidated': True}
 

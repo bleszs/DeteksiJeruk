@@ -148,6 +148,10 @@ class Store:
             gate = json.loads(self.read_setting(db, 'gate'))
             if gate.get('state') == 'WAIT_REMOVAL' or gate.get('analysis_id') != analysis_id:
                 raise Conflict('Angkat jeruk sebelum pengukuran berikutnya.')
+            if payload.get('calibration_id'):
+                raw = self.read_setting(db, 'calibration')
+                if not raw or json.loads(raw).get('id') != payload['calibration_id']:
+                    raise Conflict('Kalibrasi telah berubah. Analisis ulang jeruk sebelum mencatat hasil.')
             payload.update(event_id=event_id, analysis_id=analysis_id, session_id=self.read_setting(db, 'session_id'),
                            committed_at=utcnow(), actuator_mode='simulation',
                            virtual_bin=payload['class_name'] or 'tolak', simulated_servo_angle_deg={0: 30, 1: 90, 2: 150}.get(payload['class_id']))

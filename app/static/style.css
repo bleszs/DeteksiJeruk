@@ -275,6 +275,8 @@ main { width: 100%; max-width: 1480px; margin-inline: auto; padding: 22px 14px 0
 .advanced > summary { min-height: 44px; padding: 11px 0; font-size: 12px; font-weight: 800; }
 .advanced > p { margin-bottom: 4px; }
 #reference-help { margin-top: 4px; }
+#calibration-scale, #scale-preview { padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--green-soft); }
+#scale-preview { margin-top: 7px; }
 .field-error { color: #862b15; font-size: 12px; margin-top: 7px; }
 .field-error:not([hidden]) { padding: 8px; background: var(--orange-soft); border-radius: 5px; }
 form label:not(.sr-only) { display: block; margin: 10px 0 5px; font-size: 12px; font-weight: 800; }

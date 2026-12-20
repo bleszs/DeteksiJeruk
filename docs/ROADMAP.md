@@ -2,9 +2,18 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Pemeriksaan skala kalibrasi
+
+- [x] Periksa notebook YOLOv8n pembanding. Notebook bisa mengonversi piksel ke cm dengan `px_per_cm`, tetapi tidak mengisi nilainya dalam eksperimen. JerukDeteksi menghitung skala dari panjang penggaris dan dua titik yang dipilih.
+- [x] Tampilkan pratinjau dan status kecocokan skala. Operator bisa memeriksa ruas penggaris lain untuk melihat selisih tanpa mengubah skala tersimpan. Lihat [panduan kalibrasi](CAMERA_CALIBRATION.md).
+- [x] Tolak acuan yang melebihi gambar. Cegah pencatatan diameter hasil lama setelah kalibrasi diganti atau dihapus, dan pertahankan hasil yang sudah dicatat saat request diulang.
+- [x] 35 tes Python dan dua tes proxy lulus. Uji browser terisolasi memeriksa pratinjau, pengukuran ruas penggaris kedua melalui kamera sintetis, dan status saat sumber gambar berubah.
+- [ ] Uji ulang dengan kamera HP dan jeruk fisik. Bandingkan ukuran aplikasi dengan penggaris dan catat selisih serta pembacaan yang tidak tersedia.
+
 ## Pemulihan stasiun sortir terang (D016)
 
 - [x] Pulihkan antarmuka dan aset D014 dari commit `7b60e36` sesuai pilihan pengguna.
+- [x] Vercel READY dan Railway commit `ad2a849` SUCCESS. Uji Chrome pada domain publik di 1440 dan 390 px lulus untuk tampilan terang, pratinjau kamera sintetis, login, navigasi, dan pembukaan panel kalibrasi. Pengujian publik tidak menyimpan hasil pemindaian.
 
 ## Konsol pemindaian gelap (D015, arsip)
 
