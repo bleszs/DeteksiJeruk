@@ -220,23 +220,17 @@
               <div class="details-body">
                 <p id="calibration-setup">Sangga HP dan letakkan penggaris setinggi bagian terlebar jeruk. Acuan diperlukan untuk mengubah lebar gambar menjadi cm.</p>
                 <p id="calibration-scale" class="fine-print" hidden></p>
-                <button class="button secondary full" id="calibration-camera" type="button" hidden>Aktifkan kamera untuk kalibrasi</button>
-                <button class="button secondary full" id="mark-reference" type="button" disabled>Tandai dua titik acuan</button>
+                <div class="calibration-actions">
+                  <button class="button secondary" id="calibration-photo" type="button" hidden>Pilih foto jeruk dan penggaris</button>
+                  <button class="button secondary" id="calibration-camera" type="button" hidden>Aktifkan kamera untuk kalibrasi</button>
+                  <button class="button primary" id="mark-reference" type="button" disabled>Tandai dua garis penggaris</button>
+                </div>
                 <button class="button text-button" id="check-scale" type="button" hidden>Periksa skala dengan penggaris</button>
-                <p id="reference-status" class="fine-print" role="status">Aktifkan kamera dan masuk untuk menandai acuan.</p>
+                <p id="reference-status" class="fine-print calibration-step" role="status" hidden></p>
                 <form id="calibration-form" hidden>
-                  <label for="reference-cm">Jarak dua tanda (cm)</label>
-                  <input id="reference-cm" type="number" min="0.2" max="100" step="0.1" inputmode="decimal" placeholder="Contoh: 10" aria-describedby="reference-help" required>
-                  <p id="reference-help" class="fine-print">Jika menandai 2 cm dan 12 cm, isi 10.</p>
-                  <p id="scale-preview" class="fine-print" role="status" hidden></p>
-                  <button class="button dark full" id="finish-check" type="button" hidden>Selesai memeriksa</button>
-                  <div id="calibration-note-field">
-                    <label for="calibration-note">Catatan posisi kamera</label>
-                    <input id="calibration-note" placeholder="Contoh: HP pada penyangga" minlength="8" maxlength="300" required>
-                  </div>
-                  <details class="advanced">
-                    <summary>Koordinat dan batas ukuran</summary>
-                    <p class="fine-print">Setelah gambar dibekukan, koordinat acuan juga bisa diisi dengan keyboard.</p>
+                  <details class="advanced" id="reference-coordinates">
+                    <summary>Masukkan titik dengan koordinat</summary>
+                    <p class="fine-print">Pilihan keyboard jika koordinat piksel kedua tanda sudah diketahui.</p>
                     <div class="form-pair">
                       <div><label for="reference-x1">Titik awal X</label><input id="reference-x1" type="number" min="0" max="8000" step="0.1"></div>
                       <div><label for="reference-y1">Titik awal Y</label><input id="reference-y1" type="number" min="0" max="8000" step="0.1"></div>
@@ -244,12 +238,24 @@
                       <div><label for="reference-y2">Titik akhir Y</label><input id="reference-y2" type="number" min="0" max="8000" step="0.1"></div>
                     </div>
                     <button class="button text-button" type="button" id="apply-reference">Terapkan koordinat</button>
-                    <div class="form-pair" id="calibration-size-bounds">
-                      <div><label for="small-cm">Batas kecil (cm)</label><input id="small-cm" type="number" min="0.1" step="0.1" value="6" required></div>
-                      <div><label for="large-cm">Batas besar (cm)</label><input id="large-cm" type="number" min="0.1" step="0.1" value="8" required></div>
-                    </div>
                   </details>
-                  <button class="button dark full" id="save-calibration" type="submit" disabled>Simpan kalibrasi</button>
+                  <div id="calibration-distance" hidden>
+                    <label for="reference-cm">Jarak dua tanda (cm)</label>
+                    <input id="reference-cm" type="number" min="0.2" max="100" step="0.1" inputmode="decimal" placeholder="Contoh: 10" aria-describedby="reference-help" required>
+                    <p id="reference-help" class="fine-print">Jika menandai 2 cm dan 12 cm, isi 10.</p>
+                    <p id="scale-preview" class="fine-print" role="status" hidden></p>
+                    <button class="button dark full" id="finish-check" type="button" hidden>Selesai memeriksa</button>
+                    <details class="advanced" id="calibration-options">
+                      <summary>Catatan dan batas kategori ukuran (opsional)</summary>
+                      <label for="calibration-note">Catatan posisi kamera</label>
+                      <input id="calibration-note" placeholder="Contoh: HP pada penyangga" maxlength="300">
+                      <div class="form-pair">
+                        <div><label for="small-cm">Batas kecil (cm)</label><input id="small-cm" type="number" min="0.1" step="0.1" value="6" required></div>
+                        <div><label for="large-cm">Batas besar (cm)</label><input id="large-cm" type="number" min="0.1" step="0.1" value="8" required></div>
+                      </div>
+                    </details>
+                    <button class="button dark full" id="save-calibration" type="submit" disabled>Simpan kalibrasi</button>
+                  </div>
                 </form>
                 <p id="calibration-error" class="field-error" role="alert" hidden></p>
                 <button class="button text-button" type="button" id="invalidate-calibration" hidden>Hapus kalibrasi</button>

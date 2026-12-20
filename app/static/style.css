@@ -294,6 +294,10 @@ main { width: 100%; max-width: 1450px; margin-inline: auto; padding: 22px 14px 0
 .details-body > p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
 .details-body > #reference-status { margin: 7px 0 0; }
 .details-body > #invalidate-calibration { margin-top: 3px; color: #8d3519; }
+.calibration-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.calibration-actions:not(:has(> :not([hidden]))) { display: none; }
+.calibration-step:not(:empty) { padding: 8px 10px; border-radius: 7px; background: var(--green-soft); }
+#calibration-distance { padding-top: 3px; }
 .advanced { margin: 9px 0 0; }
 .advanced > summary { min-height: 44px; padding: 11px 0; font-size: 12px; font-weight: 800; }
 .advanced > p { margin-bottom: 4px; }

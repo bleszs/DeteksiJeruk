@@ -2,6 +2,11 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Penandaan penggaris bertahap
+
+- [x] Panel memilih foto yang sudah ada, menampilkan progres 0/2 sampai 2/2, dan membuka form cm setelah dua titik ditandai. Koordinat keyboard dan batas ukuran tersedia secara opsional.
+- [x] Uji browser terisolasi mencakup titik pada gambar, koordinat, foto unggahan, penyimpanan, analisis setelah kalibrasi, dan pemeriksaan skala. Tampilan utama juga lulus pada enam ukuran layar. Build web dan dua tes proxy lulus.
+
 ## Menu samping, logo jeruk, dan status acuan
 
 - [x] Tambahkan tombol ciutkan/buka menu laptop dengan pilihan tersimpan di browser. Ikon tetap dapat digunakan saat menu ringkas. Ganti logo dan ikon tab dengan gambar OpenMoji berlisensi CC BY-SA 4.0.
