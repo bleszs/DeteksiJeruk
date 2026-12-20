@@ -1,5 +1,9 @@
 # Keputusan dan asumsi
 
+## D019: Ringkasan penyortiran sebagai halaman pembuka
+
+Pengguna meminta dashboard JerukDeteksi bergaya laporan analitik dengan permukaan krem, kartu jumlah, dan grafik. Halaman Ringkasan memakai data riwayat yang sudah disimpan dan menyediakan aksi langsung ke halaman Deteksi. Grafik menampilkan aktivitas harian dalam WIB. Data ringkasan diakses melalui sesi yang sama dengan riwayat. Lihat [rancangan antarmuka](../DESIGN.md).
+
 ## D017: Perjelas alur stasiun sortir terang
 
 Pengguna meminta perbaikan isi dan tampilan sesuai prinsip interaksi manusia–komputer dengan UI/UX Pro Max. Pilihan sumber ditempatkan sebelum gambar, pesan ditempatkan dekat tindakan terkait, dan rincian RGB serta skor model tersedia melalui panel yang bisa dibuka. Navigasi dan urutan tugas tetap mendukung HP dan laptop. Kalibrasi memakai implementasi JerukDeteksi, dengan petunjuk dua titik dan tindakan batal di dekat gambar. Lihat [rancangan antarmuka](../DESIGN.md).

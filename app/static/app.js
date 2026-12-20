@@ -4,8 +4,10 @@ const labels = {mentah:'Mentah', setengah_matang:'Setengah matang', matang:'Mata
 const state = {paired:false, stream:null, photo:null, photoUrl:null, cameraKey:'upload', ready:false,
   busy:false, current:null, calibration:null, marking:false, points:[], page:0, pending:null, generation:0, cameraStarting:false,
   cloudMode:false,maxUploadBytes:5*1024*1024,refreshing:false,savingCalibration:false,checkingScale:false,
-  manualAnalysis:false,committing:false,sessionChecked:false,connectionPending:false,connectionFailed:false,analysisFailed:false};
-const titles = {measure:['Pengukuran','Stasiun sortir jeruk','Deteksi warna kulit dan estimasi diameter satu jeruk setiap kali.'],
+  manualAnalysis:false,committing:false,sessionChecked:false,connectionPending:false,connectionFailed:false,analysisFailed:false,
+  dashboardKey:null};
+const titles = {dashboard:['Ringkasan','Ringkasan sortir jeruk','Pantau hasil deteksi, jumlah per kategori, dan pengiriman ke Blynk.'],
+  measure:['Deteksi','Stasiun sortir jeruk','Deteksi warna kulit dan estimasi diameter satu jeruk setiap kali.'],
   dataset:['Koleksi foto','Koleksi foto jeruk','Beri label pada foto untuk pengujian dan pelatihan model.'],
   history:['Riwayat','Riwayat pengukuran','Lihat hasil per buah, status Blynk, dan ekspor CSV.'],
   guide:['Panduan','Panduan penggunaan','Siapkan kamera, atur skala, lalu catat hasil.']};
@@ -27,6 +29,7 @@ async function api(path, options={}) {
     if(response.status===401){
       const wasPaired=state.paired;
       state.paired=false;$('pairing-panel').hidden=!state.sessionChecked;$('auto-mode').checked=false;
+      state.dashboardKey=null;
       if(wasPaired)clearResult('Akses berakhir','Masuk kembali untuk melanjutkan deteksi.');
       else updateControls();
     }
@@ -73,6 +76,10 @@ function updateDetectionStrip(hasFrame,calibrating){
   if(state.stream && hasFrame)setReadout('camera-status',state.paired?'Kamera aktif':'Pratinjau aktif');
 }
 function updateControls(){
+  if(!state.paired){
+    const text=state.connectionFailed?'Server belum terhubung.':state.sessionChecked?'Masuk untuk melihat hasil tersimpan.':'Menghubungkan ke server…';
+    Dashboard.reset(text,state.connectionFailed);
+  }
   const hasFrame=!!(state.photo || (state.stream && $('video').videoWidth));
   const calibrating=state.marking || state.points.length>0;
   const canAnalyzePhoto=state.paired && !!state.photo && !calibrating;
@@ -153,12 +160,12 @@ function setModel(model){
   $('model-message').textContent=model.ready?`Model tiga kelas aktif · ${model.version}. Validasi pada jeruk sendiri tetap diperlukan.`:model.reason;
   updateControls();
 }
-async function refresh(){
+async function refresh(initialData){
   if(!state.paired || state.refreshing)return;
   state.refreshing=true;
   const calibrationAtRequest=state.calibration;
   try{
-    const data=await api('/api/status');
+    const data=initialData || await api('/api/status');
     if(!state.savingCalibration && state.calibration===calibrationAtRequest)state.calibration=data.calibration;
     setModel(data.model);
     for(const name of Object.keys(labels)){
@@ -173,9 +180,26 @@ async function refresh(){
       'Blynk terkonfigurasi · menunggu hasil pertama':
       `Blynk menunggu · ${data.summary.pending} catatan lokal`;
     $('server-status').textContent=state.cloudMode?'Terhubung ke server':'Terhubung ke laptop'; $('server-dot').className='dot online';
+    if(!$('view-dashboard').hidden)await loadDashboard(data);
     if(!$('view-history').hidden)await loadHistory();
-  }catch(error){$('server-status').textContent='Koneksi terputus';$('server-dot').className='dot error';$('auto-mode').checked=false;message(error.message);}
+  }catch(error){
+    $('server-status').textContent='Koneksi terputus';$('server-dot').className='dot error';$('auto-mode').checked=false;
+    if(state.paired && !$('view-dashboard').hidden){
+      state.dashboardKey=null;
+      Dashboard.reset('Ringkasan belum bisa dimuat.',true);
+    }else message(error.message);
+  }
   finally{state.refreshing=false;}
+}
+async function loadDashboard(status){
+  const { total, pending } = status.summary;
+  const key = `${total}:${pending}:${status.cloud.status}:${new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'})}`;
+  if(state.dashboardKey===key)return;
+  const data=total ? await api('/api/events?limit=200') : {events:[],summary:status.summary};
+  if(state.paired){
+    Dashboard.update(data,status.cloud);
+    state.dashboardKey=key;
+  }
 }
 async function initialize(){
   if(state.connectionPending)return;
@@ -204,7 +228,7 @@ async function initialize(){
     setReadout('server-status','Tidak terhubung');$('server-dot').className='dot error';updateControls();return;
   }
   try{
-    await api('/api/status'); state.paired=true; $('pairing-panel').hidden=true; await refresh();
+    const status=await api('/api/status'); state.paired=true; $('pairing-panel').hidden=true; await refresh(status);
   }catch(error){
     if(error.status!==401){
       state.connectionPending=false;state.connectionFailed=true;
@@ -217,6 +241,7 @@ async function initialize(){
   updateControls();analyzeLive();
 }
 $('connection-retry').addEventListener('click',initialize);
+$('dashboard-retry').addEventListener('click',()=>state.paired?refresh():initialize());
 $('pair-form').addEventListener('submit',async event=>{
   event.preventDefault();const button=event.submitter,input=$('pair-code'),label=button.textContent;
   button.disabled=true;button.textContent='Memeriksa kode…';
@@ -239,7 +264,7 @@ $('pair-form').addEventListener('submit',async event=>{
 });
 $('pair-code').addEventListener('input',()=>{feedback('pair-error');$('pair-code').removeAttribute('aria-invalid');});
 function showView(view){
-  if(state.stream && ['history','guide'].includes(view))stopCamera();
+  if((state.stream || state.cameraStarting) && ['dashboard','history','guide'].includes(view))stopCamera();
   document.querySelectorAll('.view').forEach(section=>section.hidden=section.id!==`view-${view}`);
   document.querySelectorAll('[data-view]').forEach(button=>{
     const active=button.dataset.view===view;
@@ -247,9 +272,11 @@ function showView(view){
     if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });
   [$('page-name').textContent,$('page-title').textContent,$('page-subtitle').textContent]=titles[view];
+  $('dashboard-start').hidden=view!=='dashboard';
   $('page-title').focus({preventScroll:true});
   window.scrollTo(0,0);
   if(view==='history' && state.paired)loadHistory().catch(error=>message(error.message));
+  if(view==='dashboard')refresh();
   updateControls();
 }
 document.querySelectorAll('[data-view], [data-open-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view || button.dataset.openView)));

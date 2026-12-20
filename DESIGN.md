@@ -1,10 +1,16 @@
 # Rancangan antarmuka JerukDeteksi
 
+## Ringkasan sortir
+
+Ringkasan menjadi halaman pembuka. Warna krem dan bayangan halus mengikuti referensi pengguna, dengan aksen hijau kebiruan untuk grafik dan jingga untuk aksi **Mulai deteksi**. Kartu jumlah, grafik harian, komposisi, dan detail catatan terakhir memakai hasil tersimpan. Pada ponsel, kartu jumlah menjadi dua kolom, panel grafik ditumpuk secara vertikal, dan navigasi berada di bawah.
+
+Grafik memakai tanggal WIB dan dapat diganti antara 7 dan 30 hari. Angka yang sama tersedia sebagai tabel. Untuk membatasi waktu muat, grafik membaca maksimal 200 hasil terakhir dan memperlihatkan catatan jika riwayat dipotong. Kartu jumlah dan komposisi mengambil jumlah seluruh hasil dari server. Angka muncul setelah masuk. Diameter hanya ditampilkan jika tersedia pada catatan terakhir.
+
 ## Stasiun sortir
 
 Antarmuka mengikuti rekomendasi UI/UX Pro Max untuk dashboard operasional, status tindakan, pemulihan kesalahan, dan fokus keyboard. Permukaan putih, latar abu-abu terang, dan aksen jingga membedakan area kerja dan tindakan utama. Token dan aturan penggunaan ada di [sistem visual](design-system/jerukdeteksi/MASTER.md).
 
-Pada laptop, rel navigasi ada di kiri dan kamera berdampingan dengan hasil. Pada HP, navigasi ada di bawah dan kamera muncul lebih dulu. Ringkasan sortir menggunakan data sesi setelah masuk. Foto satu jeruk di panel kamera menunjukkan posisi buah sebelum operator membuka kamera. Aset ini adalah foto ilustrasi dari [Maria Victoria Portelles di Pexels](https://www.pexels.com/photo/orange-fruit-54369/).
+Pada laptop, rel navigasi ada di kiri dan kamera berdampingan dengan hasil. Pada HP, navigasi ada di bawah dan kamera muncul lebih dulu di halaman Deteksi. Foto satu jeruk di panel kamera menunjukkan posisi buah sebelum operator membuka kamera. Aset ini adalah foto ilustrasi dari [Maria Victoria Portelles di Pexels](https://www.pexels.com/photo/orange-fruit-54369/).
 
 ## Alur operator
 

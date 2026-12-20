@@ -4,7 +4,7 @@ Gunakan [dashboard JerukDeteksi](https://deteksijeruk-cloud.vercel.app) melalui 
 
 ## Membuka kamera
 
-1. Pada halaman **Pengukuran**, tekan **Aktifkan kamera**. Saat diminta, pilih **Izinkan kamera**. Jika status di atas gambar berbunyi **Pratinjau saja**, tekan **Masuk untuk deteksi**.
+1. Dari **Ringkasan**, tekan **Mulai deteksi**. Pada halaman **Deteksi**, tekan **Aktifkan kamera**. Saat diminta, pilih **Izinkan kamera**. Jika status di atas gambar berbunyi **Pratinjau saja**, tekan **Masuk untuk deteksi**.
 2. Masukkan nilai `JERUK_ACCESS_CODE` dari `.env.cloud` ke kolom **Kode proyek** dan tekan **Masuk**. Minta nilainya kepada pengelola proyek jika file itu ada di laptop kelompok. Gunakan kode lewat dashboard dan jangan bagikan di chat atau screenshot. Sesi cloud berlaku hingga 24 jam pada browser tersebut. Dalam mode laptop, gunakan kode enam digit pada **Hubungkan perangkat**.
 3. Bila kamera tidak muncul, baca pesan di bawah tombol kamera. Periksa izin **Kamera** di pengaturan situs, lalu coba lagi. Tutup aplikasi lain yang memakai kamera. Tombol **Pilih foto** dapat dipakai untuk menganalisis gambar yang sudah ada.
 4. Tekan **Hentikan kamera** setelah selesai. Meninggalkan tab browser, membuka Riwayat atau Panduan, atau menutup halaman juga menghentikan kamera.

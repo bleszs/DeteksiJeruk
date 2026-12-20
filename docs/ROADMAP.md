@@ -2,6 +2,11 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Ringkasan analitik web (D019)
+
+- [x] Halaman awal menampilkan total, tiga kelas warna, komposisi termasuk penolakan, aktivitas 7/30 hari dalam WIB, dan detail hasil terakhir. Tombol **Mulai deteksi** membuka halaman kamera.
+- [x] Chrome lulus di enam ukuran layar antara 320 dan 1440 px, termasuk lanskap. Uji terisolasi mencakup login, penggantian periode, jumlah harian, kamera sintetis, riwayat, dan pemulihan setelah koneksi putus. Build web dan dua tes proxy lulus.
+
 ## Status deteksi langsung setelah laporan dari HP
 
 - [x] Model ONNX publik siap, akses tanpa sesi dibatasi, dan kode dari konfigurasi proyek diterima. Inferensi ONNX terhadap foto uji di database lokal terisolasi stabil dalam tiga frame; tidak membuat catatan produksi.
