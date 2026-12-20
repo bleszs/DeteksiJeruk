@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#22281f">
+  <meta name="theme-color" content="#182124">
   <meta name="description" content="Deteksi warna kulit, estimasi diameter, dan catat hasil sortir jeruk.">
   <title>JerukDeteksi — Stasiun sortir</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
@@ -45,7 +45,7 @@
     <main id="main" tabindex="-1">
       <div class="page-heading">
         <h1 id="page-title" tabindex="-1">Stasiun sortir jeruk</h1>
-        <p id="page-subtitle">Deteksi warna dan ukur diameter, satu jeruk setiap kali.</p>
+        <p id="page-subtitle">Deteksi warna kulit dan estimasi diameter satu jeruk setiap kali.</p>
       </div>
 
       <section class="pairing" id="pairing-panel" aria-labelledby="pair-heading">
@@ -55,9 +55,12 @@
           <p id="local-code" class="local-code" hidden></p>
         </div>
         <form id="pair-form">
-          <label for="pair-code" class="sr-only">Kode pairing enam digit</label>
-          <input id="pair-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Kode enam digit" autocomplete="off" required>
-          <button class="button dark" type="submit">Hubungkan</button>
+          <label for="pair-code">Kode pairing enam digit</label>
+          <div class="pair-fields">
+            <input id="pair-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" aria-describedby="pairing-help pair-error" required>
+            <button class="button dark" type="submit">Hubungkan</button>
+          </div>
+          <p class="field-error" id="pair-error" role="alert" hidden></p>
         </form>
       </section>
       <div class="notice" id="global-message" role="status" hidden></div>
@@ -66,9 +69,25 @@
         <div class="work-grid">
           <section class="camera-panel panel" aria-labelledby="camera-heading">
             <div class="panel-heading">
-              <h2 id="camera-heading">Kamera</h2>
-              <span class="subtle-status" id="camera-status">Kamera belum aktif</span>
+              <h2 id="camera-heading" tabindex="-1">Sumber gambar</h2>
+              <span class="subtle-status" id="camera-status" role="status">Kamera belum aktif</span>
             </div>
+
+            <div class="camera-controls">
+              <button class="button primary" id="start-camera" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span id="start-camera-label">Aktifkan kamera</span>
+              </button>
+              <button class="button secondary" id="stop-camera" type="button" disabled hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>Hentikan kamera
+              </button>
+              <button class="button secondary" id="choose-file" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg>
+                Pilih foto
+              </button>
+              <input type="file" id="image-file" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+            <p class="camera-error field-error" id="camera-error" role="alert" hidden></p>
 
             <div id="viewport" class="viewport">
               <video id="video" autoplay muted playsinline hidden></video>
@@ -78,37 +97,26 @@
                 <img src="/static/orange-placement.jpg" alt="" width="900" height="600" fetchpriority="high">
                 <div class="sample-reticle" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
                 <span class="sample-label">Contoh penempatan</span>
-                <p>Letakkan satu jeruk di tengah.</p>
               </div>
               <div class="roi" id="roi" aria-hidden="true" hidden><span></span><span></span><span></span><span></span></div>
-              <div class="frame-instruction" aria-hidden="true">Sentuh dua tanda penggaris</div>
+              <div class="frame-instruction" id="marking-instruction" aria-hidden="true">Pilih tanda pertama pada penggaris</div>
               <div class="camera-caption"><span id="frame-label">Tampilan kamera</span><span id="frame-size">—</span></div>
             </div>
 
-            <div class="camera-controls">
-              <button class="button primary" id="start-camera" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></svg>
-                Aktifkan kamera
-              </button>
-              <button class="button secondary" id="stop-camera" type="button" disabled hidden>Hentikan</button>
-              <button class="button secondary" id="choose-file" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg>
-                Pilih foto
-              </button>
-              <input type="file" id="image-file" accept="image/jpeg,image/png,image/webp" hidden>
-            </div>
-            <div class="analysis-controls">
-              <label class="toggle-label"><input type="checkbox" id="auto-mode" disabled> Catat otomatis saat stabil</label>
-              <button class="button text-button" id="analyze-button" type="button" disabled>Masuk untuk analisis</button>
-              <a class="result-shortcut" id="result-shortcut" href="#result-heading" hidden>Lihat hasil <span aria-hidden="true">↓</span></a>
-            </div>
-            <a class="calibration-next" id="calibration-next" href="#reference-cm" hidden>Isi jarak antara dua tanda <span aria-hidden="true">→</span></a>
             <div class="camera-guidance">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg>
               <div>
-                <p id="camera-guidance">Gunakan alas putih polos dan cahaya merata.</p>
-                <p class="camera-access-hint" id="camera-access-hint">Masuk untuk menganalisis dan mencatat hasil.</p>
+                <p id="camera-guidance">Letakkan satu jeruk di tengah dengan alas polos dan cahaya merata.</p>
+                <p id="camera-access-hint" hidden>Gambar sudah siap. Masuk untuk mulai menganalisis.</p>
               </div>
+            </div>
+            <div class="analysis-controls" id="analysis-controls" hidden>
+              <button class="button primary" id="analyze-button" type="button" disabled>Analisis foto</button>
+              <a class="result-shortcut" id="result-shortcut" href="#result-heading" hidden>Lihat hasil <span aria-hidden="true">↓</span></a>
+              <a class="button secondary" id="camera-login" href="#pair-code" hidden>Masukkan kode akses</a>
+              <a class="calibration-next" id="calibration-next" href="#reference-cm" hidden>Isi jarak antara dua tanda <span aria-hidden="true">→</span></a>
+              <button class="button secondary" id="cancel-reference" type="button" hidden>Batalkan penandaan</button>
+              <label class="toggle-label" id="auto-option" hidden><input type="checkbox" id="auto-mode" disabled> Catat otomatis saat stabil</label>
             </div>
           </section>
 
@@ -119,24 +127,31 @@
                 <span class="model-badge" id="model-badge" aria-describedby="model-message">Memeriksa model</span>
                 <p class="sr-only" id="model-message">Memeriksa kesiapan model.</p>
               </div>
-              <div class="result-state" id="result-state" role="status">
+              <div class="result-state" id="result-state" role="status" aria-atomic="true">
                 <span id="result-icon" class="result-icon" aria-hidden="true"><span id="result-dot" class="dot neutral"></span></span>
                 <div>
                   <h3 id="result-class">Belum ada hasil</h3>
-                  <p id="result-message">Aktifkan kamera atau pilih foto satu jeruk.</p>
+                  <p id="result-message">Buka kamera atau pilih foto untuk mulai.</p>
                 </div>
               </div>
               <dl class="measurements">
                 <div class="diameter-row"><dt>Estimasi diameter</dt><dd id="result-diameter">—</dd></div>
                 <div><dt>Kategori ukuran</dt><dd id="result-size">—</dd></div>
-                <div><dt>Warna kulit · RGB</dt><dd id="result-rgb">—</dd></div>
-                <div><dt>Skor model</dt><dd id="result-confidence">—</dd></div>
               </dl>
               <div class="result-actions">
                 <a class="calibration-shortcut" id="calibration-shortcut" href="#calibration-panel">Atur kalibrasi ukuran <span aria-hidden="true">↘</span></a>
-                <p class="fine-print" id="diameter-help">Kalibrasi diperlukan untuk menampilkan diameter dalam cm.</p>
-                <button class="button dark full" id="commit-button" type="button" disabled>Catat hasil</button>
+                <p class="fine-print" id="diameter-help">Atur kalibrasi untuk melihat diameter dalam cm.</p>
+                <button class="button primary full" id="commit-button" type="button" disabled>Catat hasil</button>
+                <p class="save-feedback" id="save-feedback" role="status" hidden></p>
+                <p class="field-error" id="result-error" role="alert" hidden></p>
               </div>
+              <details class="result-details">
+                <summary>Detail deteksi</summary>
+                <dl class="measurements">
+                  <div><dt>Warna kulit (RGB)</dt><dd id="result-rgb">—</dd></div>
+                  <div><dt>Skor model</dt><dd id="result-confidence">—</dd></div>
+                </dl>
+              </details>
             </section>
 
             <details class="calibration panel" id="calibration-panel">
@@ -147,11 +162,12 @@
                 <button class="button secondary full" id="mark-reference" type="button" disabled>Tandai dua titik acuan</button>
                 <button class="button text-button" id="check-scale" type="button" hidden>Periksa skala dengan penggaris</button>
                 <p id="reference-status" class="fine-print" role="status">Aktifkan kamera dan masuk untuk menandai acuan.</p>
-                <form id="calibration-form">
+                <form id="calibration-form" hidden>
                   <label for="reference-cm">Jarak dua tanda (cm)</label>
                   <input id="reference-cm" type="number" min="0.2" max="100" step="0.1" inputmode="decimal" placeholder="Contoh: 10" aria-describedby="reference-help" required>
                   <p id="reference-help" class="fine-print">Jika menandai 2 cm dan 12 cm, isi 10.</p>
                   <p id="scale-preview" class="fine-print" role="status" hidden></p>
+                  <button class="button dark full" id="finish-check" type="button" hidden>Selesai memeriksa</button>
                   <div id="calibration-note-field">
                     <label for="calibration-note">Catatan posisi kamera</label>
                     <input id="calibration-note" placeholder="Contoh: HP pada penyangga" minlength="8" maxlength="300" required>
@@ -171,9 +187,9 @@
                       <div><label for="large-cm">Batas besar (cm)</label><input id="large-cm" type="number" min="0.1" step="0.1" value="8" required></div>
                     </div>
                   </details>
-                  <p id="calibration-error" class="field-error" role="alert" hidden></p>
                   <button class="button dark full" id="save-calibration" type="submit" disabled>Simpan kalibrasi</button>
                 </form>
+                <p id="calibration-error" class="field-error" role="alert" hidden></p>
                 <button class="button text-button" type="button" id="invalidate-calibration" hidden>Hapus kalibrasi</button>
               </div>
             </details>
@@ -199,6 +215,10 @@
           <section class="panel padded">
             <h2>Simpan foto</h2>
             <p>Pilih label untuk gambar yang dibuka di Pengukuran. Foto disimpan di laptop.</p>
+            <div id="capture-source" class="capture-source">
+              <p id="capture-source-status">Belum ada gambar untuk disimpan.</p>
+              <button type="button" class="button secondary" data-open-view="measure">Buka Pengukuran</button>
+            </div>
             <form id="capture-form">
               <label for="capture-class">Label manual</label>
               <select id="capture-class"><option value="0">Mentah · hijau</option><option value="1">Setengah matang · kuning-hijau</option><option value="2">Matang · oranye</option></select>

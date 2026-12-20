@@ -6,8 +6,8 @@ Gunakan [dashboard JerukDeteksi](https://deteksijeruk-cloud.vercel.app) melalui 
 
 1. Pada halaman **Pengukuran**, tekan **Aktifkan kamera**. Pratinjau dapat dibuka sebelum memasukkan kode akses. Ketika browser meminta izin, pilih **Izinkan kamera**. Frame belum dikirim untuk analisis sebelum login.
 2. Masukkan kode akses kelompok pada **Masuk ke JerukDeteksi**, lalu tekan **Masuk**. Dalam mode lokal, gunakan kode pada **Hubungkan perangkat**. Tombol analisis aktif ketika ada gambar dan sesi sudah masuk.
-3. Bila kamera tidak muncul, baca pesan di atas panel kamera. Periksa izin **Kamera** untuk situs ini di ikon pengaturan situs pada bilah alamat, lalu muat ulang. Tutup aplikasi lain yang memakai kamera. Coba Chrome/Edge sebagai tab browser biasa, bukan browser kecil di dalam aplikasi lain. Tombol **Pilih foto** dapat dipakai sementara untuk menguji analisis, tetapi itu bukan bukti kamera langsung.
-4. Tekan **Hentikan** setelah selesai. Pindah tab atau menutup halaman juga menghentikan track kamera.
+3. Bila kamera tidak muncul, baca pesan di bawah tombol kamera. Periksa izin **Kamera** di pengaturan situs, lalu coba lagi. Tutup aplikasi lain yang memakai kamera. Tombol **Pilih foto** dapat dipakai untuk menganalisis gambar yang sudah ada.
+4. Tekan **Hentikan kamera** setelah selesai. Meninggalkan tab browser, membuka Riwayat atau Panduan, atau menutup halaman juga menghentikan kamera.
 
 ## Menghasilkan estimasi diameter
 
@@ -16,7 +16,7 @@ Gunakan [dashboard JerukDeteksi](https://deteksijeruk-cloud.vercel.app) melalui 
 3. Letakkan acuan pada area gambar. Tekan **Tandai dua titik acuan** untuk membekukan gambar. Sentuh atau klik dua garis yang terlihat jelas. Ruas yang lebih panjang, misalnya dari tanda 2 cm ke 12 cm, mengurangi pengaruh salah sentuh.
 4. Tekan **Isi jarak antara dua tanda**, lalu isi **Jarak dua tanda (cm)**. Untuk 2 cm dan 12 cm, isi `10`. Isi **Catatan posisi kamera**. Jika perlu menyesuaikan kategori ukuran, buka **Koordinat dan batas ukuran**.
 5. Periksa pratinjau skala dalam **px/cm**, lalu tekan **Simpan kalibrasi**. Keterangan berubah menjadi **Acuan tersimpan**. Foto unggahan hanya bisa memakai skala yang dibuat pada foto itu. Untuk pengukuran dari kamera, tandai acuan dari tangkapan kamera.
-6. Tunggu hasil YOLO yang stabil. Periksa **Hasil analisis → Estimasi diameter**. Jika hasilnya “Tidak tersedia”, baca pesan di bawah kamera. Untuk masalah pada batas buah, pastikan seluruh jeruk terlihat, gunakan alas putih polos, dan singkirkan daun atau benda yang menyentuh buah. Bandingkan estimasi yang tersedia dengan penggaris pada jeruk yang sama dan catat selisihnya.
+6. Tunggu hasil YOLO yang stabil. Pada HP, tekan **Lihat hasil** saat tautan tersedia. Periksa **Hasil analisis → Estimasi diameter**. Jika hasilnya “Tidak tersedia”, baca petunjuk di area kalibrasi pada panel hasil. Untuk masalah pada batas buah, pastikan seluruh jeruk terlihat, gunakan alas putih polos, dan singkirkan daun atau benda yang menyentuh buah. Bandingkan estimasi yang tersedia dengan penggaris pada jeruk yang sama dan catat selisihnya.
 7. Tekan **Catat hasil** satu kali ketika siap. Periksa diameter pada **Riwayat** dan ID pada ekspor CSV. Hanya hasil yang sudah dicatat dikirim ke Blynk. Data lama tanpa kalibrasi tetap menyimpan status tanpa ukuran.
 8. Di Blynk Console, buka device **Laptop Kelompok**. Dashboard template harus memiliki widget yang terhubung ke datastream **V3: Diameter valid terakhir**, bertipe **Double**, unit **cm**. Tambahkan widget Label/Value dan pilih V3 bila belum ada. Lihat juga **V12: Validitas data** dan waktu/ID hasil agar angka lama di V3 tidak dianggap ukuran buah terbaru. Nilai V3 tidak diperbarui ketika diameter hasil baru tidak valid; jangan mengisi `0` sebagai pengganti.
 
@@ -27,4 +27,4 @@ Kalibrasi melekat pada kamera dan resolusi gambar. Jika HP, jarak, zoom, orienta
 1. Aktifkan kembali kamera pada posisi yang akan dipakai. Tempatkan penggaris setinggi bagian terlebar jeruk, di lokasi buah akan diukur.
 2. Di panel **Kalibrasi ukuran**, tekan **Periksa skala dengan penggaris**. Tandai dua garis yang berbeda dari ruas kalibrasi. Contohnya, jika acuan semula 2–12 cm, periksa ruas 3–10 cm.
 3. Tekan **Isi jarak antara dua tanda**, lalu isi panjang ruas. Untuk 3–10 cm, isi `7`. Aplikasi menampilkan perkiraan panjang dari skala tersimpan dan selisihnya terhadap acuan. Pemeriksaan ini hanya membaca skala.
-4. Jika selisih mengganggu kebutuhan uji, ulangi kalibrasi dengan **Tandai dua titik acuan**. Jika hasilnya sesuai kebutuhan, lepaskan penggaris tanpa menggeser HP, nyalakan lagi kamera, dan letakkan satu jeruk pada bidang yang sama. Tetap bandingkan diameter jeruk dengan pengukuran langsung untuk menilai ketelitian.
+4. Tekan **Selesai memeriksa** setelah membaca selisih. Jika selisih mengganggu kebutuhan uji, ulangi kalibrasi dengan **Tandai dua titik acuan**. Jika hasilnya sesuai kebutuhan, lepaskan penggaris tanpa menggeser HP, nyalakan lagi kamera, dan letakkan satu jeruk pada bidang yang sama. Bandingkan diameter jeruk dengan pengukuran langsung untuk menilai ketelitian.

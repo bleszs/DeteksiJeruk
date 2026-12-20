@@ -2,12 +2,20 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Perbaikan alur operator (D017)
+
+- [x] Tempatkan tombol sumber sebelum pratinjau. Beri pesan izin kamera, kode akses, dan percobaan ulang pencatatan dekat kontrol terkait. Tampilkan kategori dan diameter sebelum detail RGB dan skor.
+- [x] Uji Chrome di tujuh ukuran dari 320 sampai 1440 px, termasuk lanskap 844 × 390 px. Uji kegagalan izin, foto, fokus setelah login, dan percobaan ulang catatan dengan ID yang sama pada API uji. Alur kamera sintetis dan kalibrasi dua titik lulus di viewport HP.
+- [x] 35 tes Python dan 2 tes proxy lulus. Referensi elemen, tautan panduan, dan enam pasangan kontras diperiksa.
+- [ ] Evaluasi alur dengan operator pemula pada HP fisik dan ukur diameter jeruk terhadap penggaris.
+
 ## Pemeriksaan skala kalibrasi
 
 - [x] Periksa notebook YOLOv8n pembanding. Notebook bisa mengonversi piksel ke cm dengan `px_per_cm`, tetapi tidak mengisi nilainya dalam eksperimen. JerukDeteksi menghitung skala dari panjang penggaris dan dua titik yang dipilih.
 - [x] Tampilkan pratinjau dan status kecocokan skala. Operator bisa memeriksa ruas penggaris lain untuk melihat selisih tanpa mengubah skala tersimpan. Lihat [panduan kalibrasi](CAMERA_CALIBRATION.md).
 - [x] Tolak acuan yang melebihi gambar. Cegah pencatatan diameter hasil lama setelah kalibrasi diganti atau dihapus, dan pertahankan hasil yang sudah dicatat saat request diulang.
 - [x] 35 tes Python dan dua tes proxy lulus. Uji browser terisolasi memeriksa pratinjau, pengukuran ruas penggaris kedua melalui kamera sintetis, dan status saat sumber gambar berubah.
+- [x] Vercel READY dan Railway commit `57945dd` SUCCESS. API publik mengembalikan HTTP 200 dengan YOLO11n ONNX siap. Panel kalibrasi versi baru terbuka di Chrome pada 1440 dan 390 px. Pemeriksaan publik tidak menambahkan hasil ke ledger.
 - [ ] Uji ulang dengan kamera HP dan jeruk fisik. Bandingkan ukuran aplikasi dengan penggaris dan catat selisih serta pembacaan yang tidak tersedia.
 
 ## Pemulihan stasiun sortir terang (D016)

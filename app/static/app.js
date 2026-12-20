@@ -3,14 +3,20 @@ const $ = id => document.getElementById(id);
 const labels = {mentah:'Mentah', setengah_matang:'Setengah matang', matang:'Matang'};
 const state = {paired:false, stream:null, photo:null, photoUrl:null, cameraKey:'upload', ready:false,
   busy:false, current:null, calibration:null, marking:false, points:[], page:0, pending:null, generation:0, cameraStarting:false,
-  cloudMode:false,maxUploadBytes:5*1024*1024,refreshing:false,savingCalibration:false,checkingScale:false};
-const titles = {measure:['Pengukuran','Stasiun sortir jeruk','Deteksi warna dan ukur diameter, satu jeruk setiap kali.'],
+  cloudMode:false,maxUploadBytes:5*1024*1024,refreshing:false,savingCalibration:false,checkingScale:false,
+  manualAnalysis:false,committing:false};
+const titles = {measure:['Pengukuran','Stasiun sortir jeruk','Deteksi warna kulit dan estimasi diameter satu jeruk setiap kali.'],
   dataset:['Koleksi foto','Koleksi foto jeruk','Beri label pada foto untuk pengujian dan pelatihan model.'],
   history:['Riwayat','Riwayat pengukuran','Lihat hasil per buah, status Blynk, dan ekspor CSV.'],
   guide:['Panduan','Panduan penggunaan','Siapkan kamera, atur skala, lalu catat hasil.']};
 
 function message(text, success=false) {
   const box=$('global-message'); box.textContent=text; box.hidden=!text; box.classList.toggle('success',success);
+}
+function feedback(id,text=''){
+  const box=$(id);
+  setReadout(id,text);
+  box.hidden=!text;
 }
 async function api(path, options={}) {
   let response;
@@ -28,24 +34,37 @@ async function api(path, options={}) {
 function jsonBody(data){return {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)};}
 function updateControls(){
   const hasFrame=!!(state.photo || (state.stream && $('video').videoWidth));
-  $('analyze-button').disabled=!state.paired || !hasFrame || state.busy || state.marking || state.savingCalibration;
+  const calibrating=state.marking || state.points.length>0;
+  const canAnalyzePhoto=state.paired && !!state.photo && !calibrating;
+  $('analysis-controls').hidden=!hasFrame;
+  $('analyze-button').hidden=!canAnalyzePhoto;
+  $('analyze-button').disabled=!canAnalyzePhoto || !state.ready || state.busy || state.manualAnalysis || state.savingCalibration;
   $('start-camera').hidden=!!state.stream;
   $('start-camera').disabled=state.cameraStarting;
-  $('analyze-button').textContent=!state.paired?'Masuk untuk analisis':state.stream?'Analisis sekarang':'Analisis foto';
-  $('camera-access-hint').hidden=state.paired;
+  setReadout('start-camera-label',state.cameraStarting?'Menunggu izin kamera…':'Aktifkan kamera');
+  setReadout('analyze-button',state.manualAnalysis?'Menganalisis…':'Analisis foto');
+  $('camera-access-hint').hidden=!hasFrame || state.paired;
+  $('camera-login').hidden=!hasFrame || state.paired;
   $('stop-camera').hidden=!state.stream;
   $('stop-camera').disabled=!state.stream;
+  $('auto-option').hidden=!state.paired || !state.ready || !state.stream || state.marking;
   $('auto-mode').disabled=!state.paired || !state.ready || !state.stream;
   $('mark-reference').disabled=!state.paired || !hasFrame || state.savingCalibration;
-  $('save-calibration').disabled=!state.paired || !state.photo || state.marking || state.savingCalibration || state.checkingScale;
+  $('calibration-form').hidden=!calibrating;
+  $('save-calibration').disabled=!state.paired || state.points.length!==2 || state.savingCalibration || state.checkingScale;
   $('save-calibration').hidden=state.checkingScale;
   $('invalidate-calibration').hidden=!state.paired || !state.calibration;
   $('invalidate-calibration').disabled=state.savingCalibration;
   $('calibration-next').hidden=!(state.paired && state.photo && state.points.length===2);
+  $('cancel-reference').hidden=!calibrating;
+  $('cancel-reference').disabled=state.savingCalibration;
   $('capture-form').querySelector('button[type="submit"]').disabled=!state.paired || !hasFrame;
+  $('capture-source').hidden=hasFrame && state.paired;
+  setReadout('capture-source-status',hasFrame?'Masuk untuk menyimpan gambar yang sudah dibuka.':'Buka kamera atau pilih foto di Pengukuran, lalu kembali ke sini.');
   $('export-csv').setAttribute('aria-disabled',String(!state.paired));
-  $('commit-button').disabled=!state.paired || !state.current?.ready_to_commit || state.busy || state.savingCalibration;
-  $('result-shortcut').hidden=!state.current?.ready_to_commit;
+  $('commit-button').disabled=!state.paired || !state.current?.ready_to_commit || state.busy || state.manualAnalysis || state.committing || state.savingCalibration;
+  setReadout('commit-button',state.committing?'Mencatat…':'Catat hasil');
+  $('result-shortcut').hidden=!(state.current?.ready_to_commit || !$('save-feedback').hidden) || calibrating;
   updateCalibrationReadout();
 }
 const scaleNumber=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2});
@@ -58,9 +77,10 @@ function updateCalibrationReadout(){
   const active=activeCalibration();
   const sameSource=!geometry() || !!active;
   setReadout('calibration-badge',!saved?'Belum diatur':sameSource?'Acuan tersimpan':'Acuan berbeda');
-  setReadout('diameter-help',!saved?'Kalibrasi diperlukan untuk menampilkan diameter dalam cm.':sameSource?
-    'Gunakan posisi HP dan bidang ukur yang sama seperti saat kalibrasi.':
-    'Acuan tersimpan tidak cocok dengan kamera atau foto ini. Kalibrasi ulang untuk melihat cm.');
+  $('calibration-badge').dataset.state=!saved?'unset':sameSource?'ready':'mismatch';
+  setReadout('diameter-help',!saved?'Atur kalibrasi untuk melihat diameter dalam cm. Warna bisa dideteksi tanpa kalibrasi.':!sameSource?
+    'Kamera atau foto ini memerlukan kalibrasi ulang untuk membaca cm.':
+    state.current?.measurement_reason || 'Pertahankan posisi kamera dan bidang ukur yang dipakai saat kalibrasi.');
   $('check-scale').hidden=!active;
   $('check-scale').disabled=state.savingCalibration;
   $('calibration-scale').hidden=!saved;
@@ -74,6 +94,7 @@ function showScalePreview(active=activeCalibration()){
   const input=$('reference-cm');
   const length=input.valueAsNumber;
   const [a,b]=state.points;
+  $('finish-check').hidden=!state.checkingScale || !a || !b || !input.validity.valid;
   if(!a || !b || !Number.isFinite(length) || !input.validity.valid){preview.hidden=true;return;}
   const pixels=Math.hypot(a[0]-b[0],a[1]-b[1]);
   let text;
@@ -120,7 +141,7 @@ async function refresh(){
 async function initialize(){
   try{const health=await api('/api/health');state.cloudMode=health.auth_mode==='access_code';state.maxUploadBytes=health.max_upload_bytes||state.maxUploadBytes;
     if(state.cloudMode){
-      const input=$('pair-code');input.type='password';input.removeAttribute('pattern');input.removeAttribute('inputmode');input.maxLength=128;input.minLength=16;input.placeholder='Kode akses kelompok';input.autocomplete='current-password';
+      const input=$('pair-code');input.type='password';input.removeAttribute('pattern');input.removeAttribute('inputmode');input.maxLength=128;input.minLength=16;input.autocomplete='current-password';
       $('pairing-help').textContent='Gunakan kode kelompok untuk menganalisis dan menyimpan hasil.';
       document.querySelector('#pairing-panel h2').textContent='Masuk ke JerukDeteksi';
       document.querySelector('label[for="pair-code"]').textContent='Kode akses kelompok';
@@ -146,25 +167,46 @@ async function initialize(){
   updateControls();
 }
 $('pair-form').addEventListener('submit',async event=>{
-  event.preventDefault();const button=event.submitter;button.disabled=true;
-  try{await api(state.cloudMode?'/api/login':'/api/pair',jsonBody(state.cloudMode?{access_code:$('pair-code').value}:{code:$('pair-code').value}));$('pair-code').value='';state.paired=true;updateControls();$('pairing-panel').hidden=true;const confirmation=state.cloudMode?'Berhasil masuk.':'Perangkat terhubung.';message(confirmation,true);setTimeout(()=>{const box=$('global-message');if(box.textContent===confirmation)box.hidden=true;},4500);await refresh();}
-  catch(error){message(error.message);}finally{button.disabled=false;updateControls();}
+  event.preventDefault();const button=event.submitter,input=$('pair-code'),label=button.textContent;
+  button.disabled=true;button.textContent='Memeriksa kode…';
+  feedback('pair-error');input.removeAttribute('aria-invalid');
+  try{
+    await api(state.cloudMode?'/api/login':'/api/pair',jsonBody(state.cloudMode?{access_code:input.value}:{code:input.value}));
+    input.value='';state.paired=true;updateControls();$('pairing-panel').hidden=true;
+    const confirmation=state.cloudMode?'Berhasil masuk.':'Perangkat terhubung.';
+    message(confirmation,true);
+    const next=$('view-measure').hidden?'page-title':state.stream || (state.photo && !state.ready)?'camera-heading':state.photo?'analyze-button':'start-camera';
+    $(next).focus();
+    setTimeout(()=>{const box=$('global-message');if(box.textContent===confirmation)box.hidden=true;},4500);
+    await refresh();
+  }catch(error){
+    feedback('pair-error',error.message);
+    if(error.status===401 || error.status===422)input.setAttribute('aria-invalid','true');
+    input.focus();
+  }finally{button.disabled=false;button.textContent=label;updateControls();}
 });
-document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
-  const view=button.dataset.view;
+$('pair-code').addEventListener('input',()=>{feedback('pair-error');$('pair-code').removeAttribute('aria-invalid');});
+function showView(view){
+  if(state.stream && ['history','guide'].includes(view))stopCamera();
   document.querySelectorAll('.view').forEach(section=>section.hidden=section.id!==`view-${view}`);
-  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b===button);if(b===button)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  document.querySelectorAll('[data-view]').forEach(button=>{
+    const active=button.dataset.view===view;
+    button.classList.toggle('active',active);
+    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
   [$('page-name').textContent,$('page-title').textContent,$('page-subtitle').textContent]=titles[view];
   $('page-title').focus({preventScroll:true});
   window.scrollTo(0,0);
   if(view==='history' && state.paired)loadHistory().catch(error=>message(error.message));
-}));
-const EMPTY_GUIDANCE='Gunakan alas putih polos dan cahaya merata.';
+  updateControls();
+}
+document.querySelectorAll('[data-view], [data-open-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view || button.dataset.openView)));
+const EMPTY_GUIDANCE='Letakkan satu jeruk di tengah dengan alas polos dan cahaya merata.';
 function setReadout(id,text){
   const node=$(id);
   if(node.textContent!==text)node.textContent=text;
 }
-function clearResult(title='Belum ada hasil',description='Aktifkan kamera atau pilih foto satu jeruk.'){
+function clearResult(title='Belum ada hasil',description='Buka kamera atau pilih foto untuk mulai.'){
   state.current=null;
   for(const id of ['result-confidence','result-rgb','result-diameter','result-size'])$(id).textContent='—';
   delete $('result-state').dataset.category;
@@ -177,7 +219,7 @@ function stopCamera(){
   state.generation++;
   if(state.stream)state.stream.getTracks().forEach(track=>track.stop());
   state.stream=null;$('video').srcObject=null;$('video').hidden=true;$('auto-mode').checked=false;
-  $('camera-status').textContent='Kamera dihentikan';
+  setReadout('camera-status','Kamera dihentikan');
   if(!state.photo){$('camera-empty').hidden=false;$('roi').hidden=true;$('viewport').classList.remove('has-image');drawOverlay();}
   updateControls();
 }
@@ -190,7 +232,8 @@ function resetReference(){
   showCalibrationError();
 }
 $('start-camera').addEventListener('click',async()=>{
-  if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia){message(state.cloudMode?'Kamera memerlukan HTTPS. Gunakan alamat HTTPS dashboard dan izinkan akses kamera.':'Kamera memerlukan HTTPS yang dipercaya HP. Buka alamat HTTPS dari laptop; panduan tersedia pada tab Panduan.');return;}
+  feedback('camera-error');
+  if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia){feedback('camera-error',state.cloudMode?'Kamera memerlukan HTTPS. Buka dashboard dengan alamat HTTPS atau pilih foto.':'Buka alamat HTTPS dari laptop atau pilih foto. Langkahnya ada di Panduan.');return;}
   if(state.cameraStarting)return;
   const generation=++state.generation;state.cameraStarting=true;updateControls();
   try{
@@ -204,21 +247,27 @@ $('start-camera').addEventListener('click',async()=>{
     await $('video').play();$('camera-empty').hidden=true;$('roi').hidden=false;
     $('viewport').classList.add('has-image');$('camera-status').textContent='Kamera aktif';$('frame-label').textContent='Kamera langsung';
     $('frame-size').textContent=`${$('video').videoWidth} × ${$('video').videoHeight}`;
-    clearResult('Menunggu deteksi','Letakkan satu jeruk di tengah area kamera.');drawOverlay();message('');
+    feedback('save-feedback');feedback('result-error');
+    clearResult('Menunggu jeruk',state.paired?'Kamera akan menganalisis saat satu jeruk terlihat.':'Masukkan kode kelompok untuk menganalisis gambar.');drawOverlay();
     // Keep keyboard focus on a visible camera control after the start button is hidden.
     if(document.activeElement===document.body)$('stop-camera').focus({preventScroll:true});
-  }catch(error){stopCamera();const reasons={NotAllowedError:'Izin kamera ditolak. Di browser, buka pengaturan situs untuk alamat ini, izinkan Kamera, lalu muat ulang halaman.',NotFoundError:'Tidak ada kamera yang terdeteksi. Hubungkan kamera atau coba perangkat lain.',NotReadableError:'Kamera sedang dipakai aplikasi lain atau diblokir sistem. Tutup aplikasi kamera/rapat, lalu coba lagi.',OverconstrainedError:'Resolusi kamera tidak tersedia. Coba kamera lain atau pilih foto.'};message(reasons[error.name]||'Kamera belum bisa dibuka. Coba browser Chrome/Edge biasa, periksa izin situs, atau pilih foto.');}
+  }catch(error){stopCamera();const reasons={NotAllowedError:'Izin kamera ditolak. Buka pengaturan situs, izinkan kamera, lalu coba lagi atau pilih foto.',NotFoundError:'Kamera tidak ditemukan. Hubungkan kamera atau pilih foto.',NotReadableError:'Kamera sedang dipakai atau diblokir. Tutup aplikasi lain yang memakai kamera, lalu coba lagi.',OverconstrainedError:'Resolusi kamera tidak tersedia. Coba kamera lain atau pilih foto.'};feedback('camera-error',reasons[error.name]||'Kamera belum bisa dibuka. Periksa izin situs atau pilih foto.');}
   finally{state.cameraStarting=false;updateControls();}
 });
 $('stop-camera').addEventListener('click',()=>{stopCamera();$('start-camera').focus({preventScroll:true});});
-$('calibration-shortcut').addEventListener('click',()=>{const details=$('calibration-panel');details.open=true;});
+$('camera-login').addEventListener('click',event=>{event.preventDefault();$('pair-code').focus();});
+$('calibration-shortcut').addEventListener('click',event=>{
+  event.preventDefault();
+  const details=$('calibration-panel');details.open=true;
+  details.querySelector('summary').focus();details.scrollIntoView({block:'nearest'});
+});
 $('calibration-next').addEventListener('click',event=>{
   event.preventDefault();
   $('calibration-panel').open=true;
   $('reference-cm').scrollIntoView({block:'center'});
   $('reference-cm').focus({preventScroll:true});
 });
-$('result-shortcut').addEventListener('click',()=>{$('result-heading').focus({preventScroll:true});});
+$('result-shortcut').addEventListener('click',event=>{event.preventDefault();$('result-heading').focus();$('result-heading').scrollIntoView({block:'start'});});
 $('export-csv').addEventListener('click',event=>{if(!state.paired)event.preventDefault();});
 $('choose-file').addEventListener('click',()=>$('image-file').click());
 async function showPhoto(blob,key=`upload:${crypto.randomUUID()}`){
@@ -235,13 +284,18 @@ async function showPhoto(blob,key=`upload:${crypto.randomUUID()}`){
   image.hidden=false;$('camera-empty').hidden=true;$('roi').hidden=false;$('viewport').classList.add('has-image');
   $('camera-status').textContent='Foto siap dianalisis';$('frame-label').textContent='Gambar diam';
   $('frame-size').textContent=`${image.naturalWidth} × ${image.naturalHeight}`;
-  clearResult('Gambar siap','Jalankan analisis untuk melihat hasil.');drawOverlay();
+  feedback('save-feedback');feedback('result-error');
+  const photoStatus=!state.paired?'Masukkan kode kelompok untuk menganalisis gambar.':
+    state.ready?'Pilih Analisis foto untuk melihat kategori.':'Tunggu model siap sebelum menganalisis foto.';
+  clearResult('Foto siap',photoStatus);drawOverlay();
 }
 $('image-file').addEventListener('change',async event=>{
   const file=event.target.files[0];if(!file)return;
-  if(file.size>state.maxUploadBytes){message(`Ukuran foto maksimal ${Math.floor(state.maxUploadBytes/1024/1024)} MB. Pilih foto yang lebih kecil.`);return;}
-  try{await showPhoto(file);message('Foto siap. Klik Analisis foto; model tiga kelas diperlukan untuk hasil prediksi.',true);}catch{message('Foto gagal dibaca. Gunakan JPG, PNG, atau WebP.');}
   event.target.value='';
+  feedback('camera-error');
+  if(file.size>state.maxUploadBytes){feedback('camera-error',`Ukuran foto maksimal ${Math.floor(state.maxUploadBytes/1024/1024)} MB. Pilih foto yang lebih kecil.`);return;}
+  try{await showPhoto(file);if(state.paired && state.ready)$('analyze-button').focus();}
+  catch{feedback('camera-error','Foto gagal dibaca. Pilih gambar JPG, PNG, atau WebP.');}
 });
 async function frame(){
   if(state.photo)return state.photo;
@@ -260,7 +314,7 @@ function geometry(){
   return `${state.cameraKey}:${Math.round(width*ratio)}x${Math.round(height*ratio)}`;
 }
 async function analyze(){
-  if(state.busy || !state.paired || state.marking || state.savingCalibration)return;
+  if(state.busy || !state.paired || !state.ready || state.marking || state.points.length || state.savingCalibration)return;
   state.busy=true;const generation=state.generation,cameraKey=state.cameraKey;updateControls();
   try{
     const image=await frame();if(generation!==state.generation || state.marking)return;
@@ -269,6 +323,7 @@ async function analyze(){
     if(generation!==state.generation || state.marking)return;
     state.current=result;
     if(['detected','rejected'].includes(result.status)){
+      if(result.ready_to_commit)feedback('save-feedback');
       $('result-state').dataset.category=result.class_name||'tolak';
       setReadout('result-class',labels[result.class_name]||'Tidak terklasifikasi');
       $('result-dot').className=result.status==='rejected'?'dot error':'dot online';
@@ -278,40 +333,50 @@ async function analyze(){
       $('result-rgb').textContent=result.rgb_mean?result.rgb_mean.join(' / '):'Tidak tersedia';
       $('result-diameter').textContent=result.diameter_cm===null?'Tidak tersedia':`${result.diameter_cm.toFixed(2)} cm`;
       $('result-size').textContent=result.size_class||'—';
-      $('camera-guidance').textContent=result.measurement_reason;
       drawOverlay(result.bbox);
     }else{
-      const title={model_not_ready:'Model belum siap',no_object:'Area belum siap',wait_removal:'Angkat jeruk terlebih dahulu',multiple_objects:'Lebih dari satu objek'}[result.status]||'Belum terklasifikasi';
+      const title={model_not_ready:'Model belum siap',no_object:'Jeruk belum terdeteksi',wait_removal:'Angkat jeruk terlebih dahulu',multiple_objects:'Lebih dari satu objek'}[result.status]||'Belum terklasifikasi';
       clearResult(title,result.message);state.current=result;drawOverlay();
     }
     if(result.ready_to_commit && $('auto-mode').checked)await commit(result);
-  }catch(error){if(generation===state.generation){$('auto-mode').checked=false;clearResult();drawOverlay();message(error.message);}}
+  }catch(error){if(generation===state.generation){$('auto-mode').checked=false;clearResult('Analisis belum berhasil','Periksa koneksi, lalu coba lagi.');drawOverlay();feedback('result-error',error.message);}}
   finally{state.busy=false;updateControls();}
 }
 $('analyze-button').addEventListener('click',async()=>{
-  // Still photos use the same stability gate as live frames; no fabricated model result.
-  for(let i=0;i<3;i++){
-    await analyze();
-    if(!state.current || !['detected','rejected'].includes(state.current.status) || state.current.ready_to_commit)break;
-    await new Promise(resolve=>setTimeout(resolve,400));
+  if(state.manualAnalysis)return;
+  const generation=state.generation;
+  state.manualAnalysis=true;feedback('result-error');updateControls();
+  try{
+    for(let i=0;i<3 && generation===state.generation;i++){
+      await analyze();
+      if(!state.current || !['detected','rejected'].includes(state.current.status) || state.current.ready_to_commit)break;
+      await new Promise(resolve=>setTimeout(resolve,400));
+    }
+  }finally{
+    state.manualAnalysis=false;updateControls();
+    if(generation===state.generation && !$('view-measure').hidden && [document.body,$('analyze-button')].includes(document.activeElement)){
+      $('result-heading').focus();$('result-heading').scrollIntoView({block:'nearest'});
+    }
   }
 });
 async function commit(result){
   if(!state.pending || state.pending.analysis_id!==result.analysis_id){state.pending={analysis_id:result.analysis_id,event_id:crypto.randomUUID()};sessionStorage.setItem('jeruk_pending',JSON.stringify(state.pending));}
   const event=await api('/api/events',jsonBody(state.pending));state.pending=null;sessionStorage.removeItem('jeruk_pending');
-  state.current=null;$('result-message').textContent='Tersimpan. Angkat jeruk hingga area kosong sebelum buah berikutnya.';
+  state.current=null;
+  feedback('save-feedback',state.stream?'Hasil tersimpan. Angkat jeruk sebelum mengukur buah berikutnya.':'Hasil tersimpan. Buka Riwayat untuk melihat catatannya.');
+  setReadout('result-message','Hasil ini sudah dicatat.');
   $('simulation-message').textContent=event.virtual_bin==='tolak'?'Simulasi: hasil ditolak; tidak ada sudut servo untuk kategori ini.':`Simulasi: ${labels[event.class_name]} → wadah ${labels[event.virtual_bin].toLowerCase()} · sudut ${event.simulated_servo_angle_deg}°.`;
   const bin=document.querySelector(`[data-bin="${event.virtual_bin}"]`);if(bin){bin.classList.add('highlight');setTimeout(()=>bin.classList.remove('highlight'),2200);}
-  message(state.cloudMode?'Hasil tersimpan di database cloud. Status pengiriman Blynk terlihat di bawah.':'Hasil tersimpan di laptop. Status pengiriman Blynk terlihat di bawah.',true);await refresh();updateControls();
+  await refresh();updateControls();
 }
 $('commit-button').addEventListener('click',async()=>{
   if(!state.current?.ready_to_commit || state.savingCalibration)return;
-  state.busy=true;updateControls();
+  state.busy=true;state.committing=true;feedback('result-error');updateControls();
   try{await commit(state.current);}
   catch(error){
-    if(error.status===409){clearResult();drawOverlay();message(error.message);}
-    else message(`${error.message} Jika respons terputus, coba tombol ini lagi untuk ID catatan yang sama.`);
-  }finally{state.busy=false;updateControls();}
+    if(error.status===409){clearResult();drawOverlay();feedback('result-error',error.message);}
+    else feedback('result-error',`${error.message} Tekan Catat hasil lagi untuk mencoba catatan yang sama.`);
+  }finally{state.busy=false;state.committing=false;updateControls();}
 });
 function dimensions(){const img=$('uploaded-image'),video=$('video');return state.photo?[img.naturalWidth,img.naturalHeight]:[video.videoWidth,video.videoHeight];}
 function drawOverlay(bbox){
@@ -337,11 +402,22 @@ async function markReference(checkingScale){
     resetReference();state.checkingScale=checkingScale;state.marking=true;
     $('viewport').classList.add('calibrating');$('roi').hidden=true;
     setReadout('reference-status',checkingScale?'Pilih dua tanda lain pada penggaris untuk memeriksa skala.':'Sentuh atau klik tanda pertama pada gambar.');
+    setReadout('marking-instruction','Pilih tanda pertama pada penggaris');
     drawOverlay();updateControls();
   }catch(error){state.marking=false;updateControls();showCalibrationError(error.message);}
 }
 $('mark-reference').addEventListener('click',()=>markReference(false));
 $('check-scale').addEventListener('click',()=>markReference(true));
+$('cancel-reference').addEventListener('click',()=>{
+  resetReference();drawOverlay();updateControls();
+  $('mark-reference').focus();
+});
+$('finish-check').addEventListener('click',()=>{
+  const text=$('scale-preview').textContent;
+  resetReference();drawOverlay();updateControls();
+  setReadout('reference-status',text);
+  $(state.cameraKey.startsWith('camera:')?'start-camera':'analyze-button').focus();
+});
 $('reference-cm').addEventListener('input',()=>showScalePreview());
 $('overlay').addEventListener('click',event=>{
   if(!state.marking)return;const rect=$('overlay').getBoundingClientRect();const [w,h]=dimensions();const scale=Math.min(rect.width/w,rect.height/h),ox=(rect.width-w*scale)/2,oy=(rect.height-h*scale)/2;
@@ -349,6 +425,7 @@ $('overlay').addEventListener('click',event=>{
   const first=state.points[0];
   if(first && Math.hypot(x-first[0],y-first[1])<=5){
     setReadout('reference-status','Dua tanda terlalu dekat. Pilih tanda kedua yang lebih jauh.');
+    setReadout('marking-instruction','Tanda terlalu dekat. Pilih titik lain.');
     return;
   }
   state.points.push([x,y]);
@@ -356,7 +433,10 @@ $('overlay').addEventListener('click',event=>{
     state.marking=false;$('viewport').classList.remove('calibrating');
     ['reference-x1','reference-y1','reference-x2','reference-y2'].forEach((id,i)=>$(id).value=state.points.flat()[i].toFixed(1));
     setReadout('reference-status','Dua tanda dipilih. Isi jaraknya dalam cm.');
-  }else setReadout('reference-status','Tanda pertama dipilih. Sentuh tanda kedua.');
+  }else{
+    setReadout('reference-status','Tanda pertama dipilih. Sentuh tanda kedua.');
+    setReadout('marking-instruction','Pilih tanda kedua pada penggaris');
+  }
   drawOverlay();updateControls();
 });
 function applyReference(){

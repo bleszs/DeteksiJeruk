@@ -1,5 +1,9 @@
 # Keputusan dan asumsi
 
+## D017: Perjelas alur stasiun sortir terang
+
+Pengguna meminta perbaikan isi dan tampilan sesuai prinsip interaksi manusia–komputer dengan UI/UX Pro Max. Pilihan sumber ditempatkan sebelum gambar, pesan ditempatkan dekat tindakan terkait, dan rincian RGB serta skor model tersedia melalui panel yang bisa dibuka. Navigasi dan urutan tugas tetap mendukung HP dan laptop. Kalibrasi memakai implementasi JerukDeteksi, dengan petunjuk dua titik dan tindakan batal di dekat gambar. Lihat [rancangan antarmuka](../DESIGN.md).
+
 ## D016: Kembali ke stasiun sortir terang
 
 Pengguna memilih tampilan D014 yang dipakai sebelum konsol gelap D015. Tampilan, aset, dan perilaku antarmuka dipulihkan dari commit `7b60e36`. Rel navigasi laptop, navigasi bawah HP, dan login di halaman kembali menjadi rancangan aktif. Lihat [DESIGN.md](../DESIGN.md).

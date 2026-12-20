@@ -1,15 +1,15 @@
 # Sistem visual JerukDeteksi
 
-Arah desain dihasilkan dengan UI/UX Pro Max untuk `produce inspection operations dashboard`. Aplikasi memakai hierarki minimalis, grid kerja yang ringkas, dan tipografi data yang mudah dipindai. Pencarian tambahan untuk dashboard operasional, ukuran sasaran web, breakpoint, dan pesan validasi dipakai untuk meninjau interaksi.
+Pedoman UI/UX Pro Max untuk dashboard operasional, status kosong, dan pemulihan kesalahan diterapkan pada tata letak dan interaksi. Gunakan panel dengan latar solid dan pertahankan kontras teks serta batas kontrol.
 
 | Peran | Nilai |
 | --- | --- |
-| Latar aplikasi | `#f5f4ee` |
-| Permukaan panel | `#fffefa` |
-| Teks | `#20271f` |
-| Rel navigasi dan simpan | `#22281f` |
-| Aksi ambil gambar | `#b3401c` |
-| Navigasi aktif | `#dcebb0` |
+| Latar aplikasi | `#f4f5f3` |
+| Panel dan navigasi | `#ffffff` |
+| Teks | `#182124` |
+| Aksi utama | `#a83e16` |
+| Latar navigasi aktif | `#fff0e4` |
+| Fokus keyboard | `#315eaa` |
 | Tipografi antarmuka | Manrope lokal |
 | Data numerik | Cascadia Mono atau monospace sistem |
 
@@ -18,6 +18,7 @@ Arah desain dihasilkan dengan UI/UX Pro Max untuk `produce inspection operations
 - Prioritaskan kamera, hasil, dan aksi pencatatan dalam urutan visual dan DOM.
 - Pada desktop, tempatkan kamera dan hasil berdampingan. Pada ponsel, tampilkan kamera lebih dulu dan letakkan navigasi di bawah.
 - Gunakan foto contoh hanya untuk menunjukkan posisi awal. Tampilkan label “Contoh penempatan”. Pratinjau kamera dan foto pengguna menempati bingkai yang sama.
+- Tempatkan pilihan sumber di atas pratinjau. Letakkan umpan balik di dekat tombol atau isian yang memicunya. Tampilkan kategori dan estimasi diameter sebelum rincian model.
 - Tampilkan angka sortir dari data sesi. Gunakan tanda pisah selama data belum tersedia.
 - Gunakan bentuk, label teks, fokus keyboard, dan warna secara bersama. Sasaran sentuh utama sekurang-kurangnya 44 piksel CSS.
 - Saat menandai acuan, arahkan pengguna ke gambar dan beri tautan kembali ke isian jarak. Koordinat keyboard dan ambang ukuran tersedia di bagian lanjutan.
