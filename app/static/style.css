@@ -162,15 +162,13 @@ main { width: 100%; max-width: 1450px; margin-inline: auto; padding: 22px 14px 0
 .viewport.calibrating canvas { pointer-events: auto; cursor: crosshair; touch-action: manipulation; }
 .camera-empty { position: absolute; inset: 0; display: grid; place-items: center; }
 .camera-empty img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sample-reticle, .roi { position: absolute; pointer-events: none; }
+.sample-reticle { position: absolute; pointer-events: none; }
 .sample-reticle { left: 49%; top: 51%; width: 43%; aspect-ratio: 1; transform: translate(-50%, -50%); }
-.roi { inset: 10%; z-index: 1; }
-.sample-reticle span, .roi span { position: absolute; width: 18px; height: 18px; border: 2px solid #5e6455; }
-.roi span { border-color: #dcebb0; }
-.sample-reticle span:nth-child(1), .roi span:nth-child(1) { top: 0; left: 0; border-right: none; border-bottom: none; }
-.sample-reticle span:nth-child(2), .roi span:nth-child(2) { top: 0; right: 0; border-left: none; border-bottom: none; }
-.sample-reticle span:nth-child(3), .roi span:nth-child(3) { bottom: 0; left: 0; border-right: none; border-top: none; }
-.sample-reticle span:nth-child(4), .roi span:nth-child(4) { bottom: 0; right: 0; border-left: none; border-top: none; }
+.sample-reticle span { position: absolute; width: 18px; height: 18px; border: 2px solid #5e6455; }
+.sample-reticle span:nth-child(1) { top: 0; left: 0; border-right: none; border-bottom: none; }
+.sample-reticle span:nth-child(2) { top: 0; right: 0; border-left: none; border-bottom: none; }
+.sample-reticle span:nth-child(3) { bottom: 0; left: 0; border-right: none; border-top: none; }
+.sample-reticle span:nth-child(4) { bottom: 0; right: 0; border-left: none; border-top: none; }
 .sample-label, .camera-caption, .frame-instruction {
   position: absolute;
   padding: 5px 9px;
@@ -215,6 +213,23 @@ main { width: 100%; max-width: 1450px; margin-inline: auto; padding: 22px 14px 0
 .analysis-controls { border-top: 1px solid var(--line); padding-top: 10px; }
 .analysis-controls:not(:has(> :not([hidden]))) { display: none; }
 .camera-error { margin: 0 12px 10px; }
+.detection-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 12px 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+}
+.detection-strip [role='status'] { flex: 1 1 215px; }
+.detection-strip strong { display: block; font-size: 14px; }
+.detection-strip p { color: var(--muted); font-size: 13px; }
+.detection-strip[data-tone='warning'] { border-color: #e2c299; background: var(--yellow-soft); }
+.detection-strip[data-tone='ready'] { border-color: #c5dfcf; background: var(--green-soft); }
 .toggle-label { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
 .toggle-label:has(input:disabled) { color: var(--muted); }
 .toggle-label input { accent-color: var(--green); width: 17px; height: 17px; margin: 0; }
@@ -227,7 +242,6 @@ main { width: 100%; max-width: 1450px; margin-inline: auto; padding: 22px 14px 0
   font-size: 13px;
 }
 .camera-guidance svg { width: 15px; height: 15px; margin-top: 2px; }
-#camera-access-hint { margin-top: 3px; font-weight: 750; }
 .calibration-next { background: var(--green-soft); color: var(--green); }
 .result-shortcut { color: var(--orange); background: var(--orange-soft); }
 
@@ -394,7 +408,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4p
   .viewport { aspect-ratio: 1.86; margin-inline: 16px; }
   .sample-reticle { width: 38%; max-width: 265px; }
   .camera-controls, .analysis-controls, .camera-guidance { padding-inline: 16px; }
-  .camera-error, .result-state, .measurements { margin-inline: 16px; }
+  .camera-error, .detection-strip, .result-state, .measurements { margin-inline: 16px; }
   .result-actions { padding-inline: 16px; }
   .bins { gap: 11px; }
   .bin { padding: 12px 14px; }

@@ -8,8 +8,8 @@ Pada laptop, rel navigasi ada di kiri dan kamera berdampingan dengan hasil. Pada
 
 ## Alur operator
 
-1. Buka kamera atau pilih foto melalui tombol di atas pratinjau. Jika belum masuk, tindakan di dekat gambar mengarahkan fokus kembali ke kolom kode. Kesalahan izin, berkas, dan kode muncul di dekat kontrol masing-masing.
-2. Kamera menganalisis otomatis setelah sesi aktif. Untuk foto, tekan **Analisis foto**. Kategori warna, diameter, dan status kestabilan tampil dahulu. Skor dan RGB tersedia di **Detail deteksi**. **Lihat hasil** mengarahkan fokus ke panel hasil pada HP.
+1. Buka kamera atau pilih foto melalui tombol di atas pratinjau. Jika belum masuk, status **Pratinjau saja** dan tombol **Masuk untuk deteksi** berada di atas gambar. Kesalahan izin, berkas, dan kode muncul di dekat kontrol masing-masing.
+2. Kamera menganalisis otomatis setelah sesi aktif. Bingkai deteksi mengikuti area gambar, termasuk video potret. Status di atas gambar membantu memperbaiki penempatan buah saat deteksi berlangsung. Untuk foto, tekan **Analisis foto**. Kategori warna, diameter, dan status kestabilan tampil dahulu. Skor dan RGB tersedia di **Detail deteksi**. **Lihat hasil** mengarahkan fokus ke panel hasil pada HP.
 3. **Atur kalibrasi ukuran** membuka panel acuan. Saat menandai, pratinjau menyebutkan titik berikutnya dan menyediakan aksi batal. **Isi jarak antara dua tanda** memfokuskan isian cm. Koordinat keyboard dan ambang ukuran ada pada bagian lanjutan.
 4. Tekan **Catat hasil** ketika hasil siap. Konfirmasi atau kesalahan tampil di panel hasil. Jika respons terputus, percobaan ulang memakai ID pencatatan yang sama. Riwayat menyediakan ekspor CSV dan status Blynk.
 

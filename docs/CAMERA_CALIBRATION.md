@@ -4,10 +4,12 @@ Gunakan [dashboard JerukDeteksi](https://deteksijeruk-cloud.vercel.app) melalui 
 
 ## Membuka kamera
 
-1. Pada halaman **Pengukuran**, tekan **Aktifkan kamera**. Pratinjau dapat dibuka sebelum memasukkan kode akses. Ketika browser meminta izin, pilih **Izinkan kamera**. Frame belum dikirim untuk analisis sebelum login.
-2. Masukkan kode akses kelompok pada **Masuk ke JerukDeteksi**, lalu tekan **Masuk**. Dalam mode lokal, gunakan kode pada **Hubungkan perangkat**. Tombol analisis aktif ketika ada gambar dan sesi sudah masuk.
+1. Pada halaman **Pengukuran**, tekan **Aktifkan kamera**. Saat diminta, pilih **Izinkan kamera**. Jika status di atas gambar berbunyi **Pratinjau saja**, tekan **Masuk untuk deteksi**.
+2. Masukkan nilai `JERUK_ACCESS_CODE` dari `.env.cloud` ke kolom **Kode proyek** dan tekan **Masuk**. Minta nilainya kepada pengelola proyek jika file itu ada di laptop kelompok. Gunakan kode lewat dashboard dan jangan bagikan di chat atau screenshot. Sesi cloud berlaku hingga 24 jam pada browser tersebut. Dalam mode laptop, gunakan kode enam digit pada **Hubungkan perangkat**.
 3. Bila kamera tidak muncul, baca pesan di bawah tombol kamera. Periksa izin **Kamera** di pengaturan situs, lalu coba lagi. Tutup aplikasi lain yang memakai kamera. Tombol **Pilih foto** dapat dipakai untuk menganalisis gambar yang sudah ada.
 4. Tekan **Hentikan kamera** setelah selesai. Meninggalkan tab browser, membuka Riwayat atau Panduan, atau menutup halaman juga menghentikan kamera.
+
+Setelah masuk, kamera mengirim gambar untuk dianalisis secara otomatis. Arahkan kamera ke satu jeruk utuh di tengah bingkai, lalu tahan HP selama beberapa detik. Jika muncul **Jeruk belum terdeteksi**, dekatkan jeruk dan gunakan pencahayaan merata. Jika muncul **Angkat jeruk**, arahkan kamera ke alas kosong beberapa detik sebelum memasukkan jeruk berikutnya. Pada foto unggahan, tekan **Analisis foto** untuk memulai.
 
 ## Menghasilkan estimasi diameter
 

@@ -4,7 +4,7 @@ const labels = {mentah:'Mentah', setengah_matang:'Setengah matang', matang:'Mata
 const state = {paired:false, stream:null, photo:null, photoUrl:null, cameraKey:'upload', ready:false,
   busy:false, current:null, calibration:null, marking:false, points:[], page:0, pending:null, generation:0, cameraStarting:false,
   cloudMode:false,maxUploadBytes:5*1024*1024,refreshing:false,savingCalibration:false,checkingScale:false,
-  manualAnalysis:false,committing:false};
+  manualAnalysis:false,committing:false,sessionChecked:false,connectionPending:false,connectionFailed:false,analysisFailed:false};
 const titles = {measure:['Pengukuran','Stasiun sortir jeruk','Deteksi warna kulit dan estimasi diameter satu jeruk setiap kali.'],
   dataset:['Koleksi foto','Koleksi foto jeruk','Beri label pada foto untuk pengujian dan pelatihan model.'],
   history:['Riwayat','Riwayat pengukuran','Lihat hasil per buah, status Blynk, dan ekspor CSV.'],
@@ -24,14 +24,54 @@ async function api(path, options={}) {
   catch { throw new Error(state.cloudMode?'Server tidak terjangkau. Periksa internet; server gratis dapat memerlukan waktu untuk aktif kembali.':'Laptop tidak terjangkau. Periksa sambungan HP ke laptop, lalu hubungkan kembali.'); }
   if (!response.ok) {
     const data=await response.json().catch(()=>({}));
-    if(response.status===401){state.paired=false; $('pairing-panel').hidden=false; updateControls();}
-    const error=new Error(typeof data.detail==='string'?data.detail:`Permintaan gagal (${response.status}). Periksa isian atau koneksi.`);
+    if(response.status===401){
+      const wasPaired=state.paired;
+      state.paired=false;$('pairing-panel').hidden=!state.sessionChecked;$('auto-mode').checked=false;
+      if(wasPaired)clearResult('Akses berakhir','Masuk kembali untuk melanjutkan deteksi.');
+      else updateControls();
+    }
+    const sessionRequired=response.status===401 && !['/api/login','/api/pair'].includes(path);
+    const error=new Error(sessionRequired && state.cloudMode?'Masuk dengan kode proyek untuk melanjutkan.':
+      typeof data.detail==='string'?data.detail:`Permintaan gagal (${response.status}). Periksa isian atau koneksi.`);
     error.status=response.status;
     throw error;
   }
   return response.json();
 }
 function jsonBody(data){return {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)};}
+function detectionStatus(calibrating){
+  if(state.connectionFailed)return ['warning','Server belum terhubung','Coba sambungkan lagi untuk memeriksa deteksi.'];
+  if(!state.sessionChecked)return ['waiting','Menghubungkan ke server','Tunggu hingga status akses perangkat selesai diperiksa.'];
+  if(!state.paired)return ['warning','Pratinjau saja','Masuk sekali di perangkat ini agar YOLO dapat menganalisis gambar.'];
+  if(calibrating)return ['waiting','Kalibrasi sedang berlangsung','Selesaikan atau batalkan penandaan untuk melanjutkan deteksi.'];
+  if(!state.ready)return ['warning','Model belum siap','Periksa status server sebelum melanjutkan.'];
+  if(state.analysisFailed)return ['warning','Analisis gagal',state.stream?'Kamera akan mencoba lagi. Periksa sambungan internet.':'Periksa sambungan internet, lalu tekan Analisis foto lagi.'];
+  const result=state.current;
+  if(result?.status==='wait_removal' || result?.gate==='WAIT_REMOVAL')return ['warning','Angkat jeruk','Arahkan kamera ke alas kosong selama beberapa detik sebelum memakai jeruk berikutnya.'];
+  if(result?.status==='multiple_objects')return ['warning','Lebih dari satu objek','Sisakan satu jeruk utuh di dalam bingkai.'];
+  if(result?.status==='no_object')return ['waiting','Jeruk belum terdeteksi','Dekatkan satu jeruk ke tengah bingkai dengan alas polos dan cahaya merata.'];
+  if(result?.status==='detected' || result?.status==='rejected'){
+    const title=labels[result.class_name] || 'Skor di bawah ambang';
+    return result.ready_to_commit?['ready',title,'Hasil stabil. Buka panel hasil untuk mencatat.']:
+      ['waiting',title,'Pertahankan posisi jeruk hingga hasil stabil.'];
+  }
+  if(!$('save-feedback').hidden && !state.stream)return ['ready','Hasil tersimpan','Lihat catatan di Riwayat.'];
+  if(state.stream)return ['waiting','Mencari jeruk','Letakkan satu jeruk utuh di dalam bingkai. Jaga posisi HP beberapa detik.'];
+  if(state.manualAnalysis)return ['waiting','Menganalisis foto','Tunggu hasil dari model.'];
+  return ['waiting','Foto siap','Tekan Analisis foto untuk melihat hasil.'];
+}
+function updateDetectionStrip(hasFrame,calibrating){
+  const strip=$('detection-strip');
+  strip.hidden=!hasFrame && !state.connectionFailed;
+  $('connection-retry').hidden=!state.connectionFailed;
+  $('camera-login').hidden=!hasFrame || !state.sessionChecked || state.paired;
+  if(strip.hidden)return;
+  const [tone,title,hint]=detectionStatus(calibrating);
+  strip.dataset.tone=tone;
+  setReadout('detection-title',title);
+  setReadout('detection-hint',hint);
+  if(state.stream && hasFrame)setReadout('camera-status',state.paired?'Kamera aktif':'Pratinjau aktif');
+}
 function updateControls(){
   const hasFrame=!!(state.photo || (state.stream && $('video').videoWidth));
   const calibrating=state.marking || state.points.length>0;
@@ -43,8 +83,7 @@ function updateControls(){
   $('start-camera').disabled=state.cameraStarting;
   setReadout('start-camera-label',state.cameraStarting?'Menunggu izin kamera…':'Aktifkan kamera');
   setReadout('analyze-button',state.manualAnalysis?'Menganalisis…':'Analisis foto');
-  $('camera-access-hint').hidden=!hasFrame || state.paired;
-  $('camera-login').hidden=!hasFrame || state.paired;
+  updateDetectionStrip(hasFrame,calibrating);
   $('stop-camera').hidden=!state.stream;
   $('stop-camera').disabled=!state.stream;
   $('auto-option').hidden=!state.paired || !state.ready || !state.stream || state.marking;
@@ -139,12 +178,15 @@ async function refresh(){
   finally{state.refreshing=false;}
 }
 async function initialize(){
+  if(state.connectionPending)return;
+  state.connectionPending=true;state.connectionFailed=false;
+  setReadout('server-status','Menghubungkan…');$('server-dot').className='dot';updateControls();
   try{const health=await api('/api/health');state.cloudMode=health.auth_mode==='access_code';state.maxUploadBytes=health.max_upload_bytes||state.maxUploadBytes;
     if(state.cloudMode){
       const input=$('pair-code');input.type='password';input.removeAttribute('pattern');input.removeAttribute('inputmode');input.maxLength=128;input.minLength=16;input.autocomplete='current-password';
-      $('pairing-help').textContent='Gunakan kode kelompok untuk menganalisis dan menyimpan hasil.';
-      document.querySelector('#pairing-panel h2').textContent='Masuk ke JerukDeteksi';
-      document.querySelector('label[for="pair-code"]').textContent='Kode akses kelompok';
+      $('pairing-help').textContent='Gunakan kode proyek dari pengelola kelompok. Sesi berlaku hingga 24 jam di browser ini.';
+      document.querySelector('#pairing-panel h2').textContent='Masuk untuk memulai deteksi';
+      document.querySelector('label[for="pair-code"]').textContent='Kode proyek';
       document.querySelector('#pair-form button').textContent='Masuk';
       const datasetPanels=document.querySelectorAll('#view-dataset .padded');
       datasetPanels[0].querySelector('p').textContent='Pilih label untuk gambar yang dibuka di Pengukuran. Foto disimpan di koleksi privat.';
@@ -157,27 +199,37 @@ async function initialize(){
       connectionParagraphs[1].textContent='Deteksi cloud memerlukan internet. Jika sambungan putus, tidak ada inferensi atau catatan baru. Hasil yang sudah tersimpan tetap ada di database cloud.';
     }
     setModel(health.model); $('server-status').textContent=state.cloudMode?'Server tersedia':'Laptop tersedia';$('server-dot').className='dot online';}
-  catch(error){message(error.message);$('server-status').textContent=state.cloudMode?'Server tidak terjangkau':'Laptop tidak terjangkau';return;}
+  catch{
+    state.connectionPending=false;state.connectionFailed=true;
+    setReadout('server-status','Tidak terhubung');$('server-dot').className='dot error';updateControls();return;
+  }
   try{
     await api('/api/status'); state.paired=true; $('pairing-panel').hidden=true; await refresh();
-  }catch{
+  }catch(error){
+    if(error.status!==401){
+      state.connectionPending=false;state.connectionFailed=true;
+      setReadout('server-status','Tidak terhubung');$('server-dot').className='dot error';updateControls();return;
+    }
     // Pairing code is only available through localhost on the laptop.
     if(!state.cloudMode)try{const response=await fetch('/api/local-pairing');if(response.ok){const data=await response.json();$('local-code').textContent=`Kode perangkat: ${data.code}`;$('local-code').hidden=false;$('pair-code').value=data.code;$('pairing-help').textContent='Gunakan kode ini di HP. Klik Hubungkan untuk memakai laptop ini.';}}catch{}
   }
-  updateControls();
+  state.sessionChecked=true;state.connectionPending=false;$('pairing-panel').hidden=state.paired;
+  updateControls();analyzeLive();
 }
+$('connection-retry').addEventListener('click',initialize);
 $('pair-form').addEventListener('submit',async event=>{
   event.preventDefault();const button=event.submitter,input=$('pair-code'),label=button.textContent;
   button.disabled=true;button.textContent='Memeriksa kode…';
   feedback('pair-error');input.removeAttribute('aria-invalid');
   try{
     await api(state.cloudMode?'/api/login':'/api/pair',jsonBody(state.cloudMode?{access_code:input.value}:{code:input.value}));
-    input.value='';state.paired=true;updateControls();$('pairing-panel').hidden=true;
+    input.value='';state.paired=true;state.analysisFailed=false;updateControls();$('pairing-panel').hidden=true;
     const confirmation=state.cloudMode?'Berhasil masuk.':'Perangkat terhubung.';
     message(confirmation,true);
     const next=$('view-measure').hidden?'page-title':state.stream || (state.photo && !state.ready)?'camera-heading':state.photo?'analyze-button':'start-camera';
     $(next).focus();
     setTimeout(()=>{const box=$('global-message');if(box.textContent===confirmation)box.hidden=true;},4500);
+    analyzeLive();
     await refresh();
   }catch(error){
     feedback('pair-error',error.message);
@@ -201,7 +253,6 @@ function showView(view){
   updateControls();
 }
 document.querySelectorAll('[data-view], [data-open-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view || button.dataset.openView)));
-const EMPTY_GUIDANCE='Letakkan satu jeruk di tengah dengan alas polos dan cahaya merata.';
 function setReadout(id,text){
   const node=$(id);
   if(node.textContent!==text)node.textContent=text;
@@ -212,7 +263,6 @@ function clearResult(title='Belum ada hasil',description='Buka kamera atau pilih
   delete $('result-state').dataset.category;
   $('result-dot').className='dot neutral';
   setReadout('result-class',title);setReadout('result-message',description);
-  setReadout('camera-guidance',EMPTY_GUIDANCE);
   updateControls();
 }
 function stopCamera(){
@@ -220,7 +270,7 @@ function stopCamera(){
   if(state.stream)state.stream.getTracks().forEach(track=>track.stop());
   state.stream=null;$('video').srcObject=null;$('video').hidden=true;$('auto-mode').checked=false;
   setReadout('camera-status','Kamera dihentikan');
-  if(!state.photo){$('camera-empty').hidden=false;$('roi').hidden=true;$('viewport').classList.remove('has-image');drawOverlay();}
+  if(!state.photo){$('camera-empty').hidden=false;$('viewport').classList.remove('has-image');drawOverlay();}
   updateControls();
 }
 function resetReference(){
@@ -244,15 +294,15 @@ $('start-camera').addEventListener('click',async()=>{
     state.cameraKey=`camera:${settings.deviceId||'default'}:${settings.zoom||1}`.slice(0,100);
     state.photo=null;if(state.photoUrl)URL.revokeObjectURL(state.photoUrl);state.photoUrl=null;resetReference();
     $('uploaded-image').hidden=true;$('video').hidden=false;$('video').srcObject=state.stream;
-    await $('video').play();$('camera-empty').hidden=true;$('roi').hidden=false;
+    await $('video').play();$('camera-empty').hidden=true;
     $('viewport').classList.add('has-image');$('camera-status').textContent='Kamera aktif';$('frame-label').textContent='Kamera langsung';
     $('frame-size').textContent=`${$('video').videoWidth} × ${$('video').videoHeight}`;
-    feedback('save-feedback');feedback('result-error');
+    state.analysisFailed=false;feedback('save-feedback');feedback('result-error');
     clearResult('Menunggu jeruk',state.paired?'Kamera akan menganalisis saat satu jeruk terlihat.':'Masukkan kode kelompok untuk menganalisis gambar.');drawOverlay();
     // Keep keyboard focus on a visible camera control after the start button is hidden.
     if(document.activeElement===document.body)$('stop-camera').focus({preventScroll:true});
   }catch(error){stopCamera();const reasons={NotAllowedError:'Izin kamera ditolak. Buka pengaturan situs, izinkan kamera, lalu coba lagi atau pilih foto.',NotFoundError:'Kamera tidak ditemukan. Hubungkan kamera atau pilih foto.',NotReadableError:'Kamera sedang dipakai atau diblokir. Tutup aplikasi lain yang memakai kamera, lalu coba lagi.',OverconstrainedError:'Resolusi kamera tidak tersedia. Coba kamera lain atau pilih foto.'};feedback('camera-error',reasons[error.name]||'Kamera belum bisa dibuka. Periksa izin situs atau pilih foto.');}
-  finally{state.cameraStarting=false;updateControls();}
+  finally{state.cameraStarting=false;updateControls();analyzeLive();}
 });
 $('stop-camera').addEventListener('click',()=>{stopCamera();$('start-camera').focus({preventScroll:true});});
 $('camera-login').addEventListener('click',event=>{event.preventDefault();$('pair-code').focus();});
@@ -281,10 +331,10 @@ async function showPhoto(blob,key=`upload:${crypto.randomUUID()}`){
   stopCamera();state.photo=blob;state.cameraKey=key;resetReference();
   if(state.photoUrl)URL.revokeObjectURL(state.photoUrl);
   state.photoUrl=url;const image=$('uploaded-image');image.src=url;await image.decode();
-  image.hidden=false;$('camera-empty').hidden=true;$('roi').hidden=false;$('viewport').classList.add('has-image');
+  image.hidden=false;$('camera-empty').hidden=true;$('viewport').classList.add('has-image');
   $('camera-status').textContent='Foto siap dianalisis';$('frame-label').textContent='Gambar diam';
   $('frame-size').textContent=`${image.naturalWidth} × ${image.naturalHeight}`;
-  feedback('save-feedback');feedback('result-error');
+  state.analysisFailed=false;feedback('save-feedback');feedback('result-error');
   const photoStatus=!state.paired?'Masukkan kode kelompok untuk menganalisis gambar.':
     state.ready?'Pilih Analisis foto untuk melihat kategori.':'Tunggu model siap sebelum menganalisis foto.';
   clearResult('Foto siap',photoStatus);drawOverlay();
@@ -321,6 +371,8 @@ async function analyze(){
     const data=new FormData();data.append('file',image,'frame.jpg');data.append('camera_key',cameraKey);data.append('captured_at',new Date().toISOString());
     const result=await api('/api/analyze',{method:'POST',body:data});
     if(generation!==state.generation || state.marking)return;
+    if(state.analysisFailed)feedback('result-error');
+    state.analysisFailed=false;
     state.current=result;
     if(['detected','rejected'].includes(result.status)){
       if(result.ready_to_commit)feedback('save-feedback');
@@ -339,13 +391,18 @@ async function analyze(){
       clearResult(title,result.message);state.current=result;drawOverlay();
     }
     if(result.ready_to_commit && $('auto-mode').checked)await commit(result);
-  }catch(error){if(generation===state.generation){$('auto-mode').checked=false;clearResult('Analisis belum berhasil','Periksa koneksi, lalu coba lagi.');drawOverlay();feedback('result-error',error.message);}}
+  }catch(error){
+    if(generation===state.generation && error.status!==401){
+      state.analysisFailed=true;$('auto-mode').checked=false;
+      clearResult('Analisis belum berhasil','Periksa koneksi, lalu coba lagi.');drawOverlay();feedback('result-error',error.message);
+    }
+  }
   finally{state.busy=false;updateControls();}
 }
 $('analyze-button').addEventListener('click',async()=>{
   if(state.manualAnalysis)return;
   const generation=state.generation;
-  state.manualAnalysis=true;feedback('result-error');updateControls();
+  state.manualAnalysis=true;state.analysisFailed=false;feedback('result-error');updateControls();
   try{
     for(let i=0;i<3 && generation===state.generation;i++){
       await analyze();
@@ -379,10 +436,23 @@ $('commit-button').addEventListener('click',async()=>{
   }finally{state.busy=false;state.committing=false;updateControls();}
 });
 function dimensions(){const img=$('uploaded-image'),video=$('video');return state.photo?[img.naturalWidth,img.naturalHeight]:[video.videoWidth,video.videoHeight];}
+function drawDetectionArea(ctx,left,top,width,height){
+  const length=Math.min(18,width*.2,height*.2);
+  ctx.beginPath();
+  for(const [x,directionX] of [[left,1],[left+width,-1]]){
+    for(const [y,directionY] of [[top,1],[top+height,-1]]){
+      ctx.moveTo(x+directionX*length,y);ctx.lineTo(x,y);ctx.lineTo(x,y+directionY*length);
+    }
+  }
+  ctx.strokeStyle='#182124';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle='#e4f3b5';ctx.lineWidth=2;ctx.stroke();
+}
 function drawOverlay(bbox){
   const canvas=$('overlay'),rect=$('viewport').getBoundingClientRect();canvas.width=rect.width*devicePixelRatio;canvas.height=rect.height*devicePixelRatio;
   const ctx=canvas.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,rect.width,rect.height);
-  let [w,h]=dimensions();if(!w || !h)return;const scale=Math.min(rect.width/w,rect.height/h),ox=(rect.width-w*scale)/2,oy=(rect.height-h*scale)/2;
+  if(!state.photo && !state.stream)return;
+  const [w,h]=dimensions();if(!w || !h)return;const scale=Math.min(rect.width/w,rect.height/h),ox=(rect.width-w*scale)/2,oy=(rect.height-h*scale)/2;
+  if(!state.marking && !state.points.length)drawDetectionArea(ctx,ox+.10*w*scale,oy+.10*h*scale,.80*w*scale,.80*h*scale);
   if(bbox){const modelScale=w/state.current.image_width;ctx.strokeStyle='#dcf0a4';ctx.lineWidth=2;ctx.strokeRect(ox+bbox[0]*modelScale*scale,oy+bbox[1]*modelScale*scale,(bbox[2]-bbox[0])*modelScale*scale,(bbox[3]-bbox[1])*modelScale*scale);}
   if(state.points.length){ctx.strokeStyle='#f1bd74';ctx.fillStyle='#f1bd74';ctx.lineWidth=3;state.points.forEach(p=>{ctx.beginPath();ctx.arc(ox+p[0]*scale,oy+p[1]*scale,5,0,Math.PI*2);ctx.fill();});if(state.points.length===2){ctx.beginPath();ctx.moveTo(ox+state.points[0][0]*scale,oy+state.points[0][1]*scale);ctx.lineTo(ox+state.points[1][0]*scale,oy+state.points[1][1]*scale);ctx.stroke();}}
 }
@@ -400,7 +470,7 @@ async function markReference(checkingScale){
     }
     if(checkingScale && !activeCalibration())throw new Error('Skala tersimpan tidak cocok dengan gambar yang dibekukan. Tandai acuan baru.');
     resetReference();state.checkingScale=checkingScale;state.marking=true;
-    $('viewport').classList.add('calibrating');$('roi').hidden=true;
+    $('viewport').classList.add('calibrating');
     setReadout('reference-status',checkingScale?'Pilih dua tanda lain pada penggaris untuk memeriksa skala.':'Sentuh atau klik tanda pertama pada gambar.');
     setReadout('marking-instruction','Pilih tanda pertama pada penggaris');
     drawOverlay();updateControls();
@@ -505,8 +575,17 @@ async function loadHistory(){
 $('history-prev').addEventListener('click',()=>{state.page=Math.max(0,state.page-1);loadHistory().catch(error=>message(error.message));});
 $('history-next').addEventListener('click',()=>{state.page++;loadHistory().catch(error=>message(error.message));});
 window.addEventListener('resize',()=>drawOverlay(state.current?.bbox));
+$('video').addEventListener('resize',()=>{
+  const video=$('video');
+  if(!state.stream || !video.videoWidth)return;
+  setReadout('frame-size',`${video.videoWidth} × ${video.videoHeight}`);
+  drawOverlay();updateControls();
+});
 window.addEventListener('pagehide',()=>{stopCamera();if(state.photoUrl)URL.revokeObjectURL(state.photoUrl);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden && state.stream)stopCamera();});
-setInterval(()=>{if(state.stream && state.ready && !document.hidden && !$('view-measure').hidden)analyze();},1100);
+function analyzeLive(){
+  if(state.sessionChecked && state.stream && $('video').videoWidth && !document.hidden && !$('view-measure').hidden)analyze();
+}
+setInterval(analyzeLive,1100);
 setInterval(()=>{if(!document.hidden)refresh();},8000);
 initialize();

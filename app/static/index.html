@@ -48,7 +48,7 @@
         <p id="page-subtitle">Deteksi warna kulit dan estimasi diameter satu jeruk setiap kali.</p>
       </div>
 
-      <section class="pairing" id="pairing-panel" aria-labelledby="pair-heading">
+      <section class="pairing" id="pairing-panel" aria-labelledby="pair-heading" hidden>
         <div>
           <h2 id="pair-heading">Hubungkan perangkat</h2>
           <p id="pairing-help">Masukkan kode enam digit yang tampil di laptop.</p>
@@ -89,31 +89,34 @@
             </div>
             <p class="camera-error field-error" id="camera-error" role="alert" hidden></p>
 
+            <div class="detection-strip" id="detection-strip" hidden>
+              <div role="status" aria-atomic="true">
+                <strong id="detection-title">Menyiapkan deteksi</strong>
+                <p id="detection-hint"></p>
+              </div>
+              <a class="button dark" id="camera-login" href="#pair-code" hidden>Masuk untuk deteksi</a>
+              <button class="button secondary" id="connection-retry" type="button" hidden>Coba sambungkan lagi</button>
+            </div>
             <div id="viewport" class="viewport">
               <video id="video" autoplay muted playsinline hidden></video>
               <img id="uploaded-image" alt="Foto jeruk atau penggaris pada bidang ukur" hidden>
-              <canvas id="overlay" aria-label="Kotak deteksi dan garis kalibrasi"></canvas>
+              <canvas id="overlay" aria-label="Bingkai area deteksi, kotak hasil, dan garis kalibrasi"></canvas>
               <div class="camera-empty" id="camera-empty">
                 <img src="/static/orange-placement.jpg" alt="" width="900" height="600" fetchpriority="high">
                 <div class="sample-reticle" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
                 <span class="sample-label">Contoh penempatan</span>
               </div>
-              <div class="roi" id="roi" aria-hidden="true" hidden><span></span><span></span><span></span><span></span></div>
               <div class="frame-instruction" id="marking-instruction" aria-hidden="true">Pilih tanda pertama pada penggaris</div>
               <div class="camera-caption"><span id="frame-label">Tampilan kamera</span><span id="frame-size">—</span></div>
             </div>
 
             <div class="camera-guidance">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg>
-              <div>
-                <p id="camera-guidance">Letakkan satu jeruk di tengah dengan alas polos dan cahaya merata.</p>
-                <p id="camera-access-hint" hidden>Gambar sudah siap. Masuk untuk mulai menganalisis.</p>
-              </div>
+              <p>Letakkan satu jeruk di tengah dengan alas polos dan cahaya merata.</p>
             </div>
             <div class="analysis-controls" id="analysis-controls" hidden>
               <button class="button primary" id="analyze-button" type="button" disabled>Analisis foto</button>
               <a class="result-shortcut" id="result-shortcut" href="#result-heading" hidden>Lihat hasil <span aria-hidden="true">↓</span></a>
-              <a class="button secondary" id="camera-login" href="#pair-code" hidden>Masukkan kode akses</a>
               <a class="calibration-next" id="calibration-next" href="#reference-cm" hidden>Isi jarak antara dua tanda <span aria-hidden="true">→</span></a>
               <button class="button secondary" id="cancel-reference" type="button" hidden>Batalkan penandaan</button>
               <label class="toggle-label" id="auto-option" hidden><input type="checkbox" id="auto-mode" disabled> Catat otomatis saat stabil</label>

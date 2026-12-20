@@ -2,11 +2,19 @@
 
 Pembaruan 15 Desember 2026. Tenggat disebut dekat; tanggal pastinya belum diberikan.
 
+## Status deteksi langsung setelah laporan dari HP
+
+- [x] Model ONNX publik siap, akses tanpa sesi dibatasi, dan kode dari konfigurasi proyek diterima. Inferensi ONNX terhadap foto uji di database lokal terisolasi stabil dalam tiga frame; tidak membuat catatan produksi.
+- [x] Tampilkan **Pratinjau saja** dan tombol **Masuk untuk deteksi** di atas gambar. Setelah masuk, tampilkan kategori, kondisi penempatan, dan arahan mengosongkan area ukur. Bingkai mengikuti letak gambar pada orientasi potret.
+- [x] Uji Chrome terisolasi untuk sambungan ulang saat awal gagal, pratinjau, deteksi setelah masuk, beberapa kondisi hasil, sesi kedaluwarsa, dan kalibrasi. Dua tes proxy lulus.
+- [ ] Pengguna mengulang deteksi jeruk fisik di HP setelah masuk dan memeriksa status di atas pratinjau.
+
 ## Perbaikan alur operator (D017)
 
 - [x] Tempatkan tombol sumber sebelum pratinjau. Beri pesan izin kamera, kode akses, dan percobaan ulang pencatatan dekat kontrol terkait. Tampilkan kategori dan diameter sebelum detail RGB dan skor.
 - [x] Uji Chrome di tujuh ukuran dari 320 sampai 1440 px, termasuk lanskap 844 × 390 px. Uji kegagalan izin, foto, fokus setelah login, dan percobaan ulang catatan dengan ID yang sama pada API uji. Alur kamera sintetis dan kalibrasi dua titik lulus di viewport HP.
 - [x] 35 tes Python dan 2 tes proxy lulus. Referensi elemen, tautan panduan, dan enam pasangan kontras diperiksa.
+- [x] Vercel READY dan Railway commit `d6d5ee4` SUCCESS. Dashboard publik menampilkan model ONNX siap. Chrome pada 1440 dan 390 px menggunakan kamera sintetis untuk memeriksa pratinjau, arah fokus ke kode akses, penghentian kamera saat membuka Panduan, dan fokus panel kalibrasi. Uji publik tidak menulis data.
 - [ ] Evaluasi alur dengan operator pemula pada HP fisik dan ukur diameter jeruk terhadap penggaris.
 
 ## Pemeriksaan skala kalibrasi
